@@ -52,9 +52,9 @@ def bag_of_words():
     return make_pipeline(CountVectorizer(ngram_range=(1, 2)), LogisticRegression(max_iter=2000))
 
 
-def load(name):
+def load(name, model="qwen"):
     frame = pd.read_csv(ROOT / "data" / "raw" / f"{name}.csv")
-    saved = np.load(ROOT / "data" / "activations" / f"{name}.npz")
+    saved = np.load(ROOT / "data" / "activations" / model / f"{name}.npz")
     assert len(frame) == len(saved["activations"])
     return frame, saved["activations"], saved["logprobs"]
 

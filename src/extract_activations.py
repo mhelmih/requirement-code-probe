@@ -1,9 +1,12 @@
 """Langkah 2: masukkan setiap kalimat ke LLM, lalu simpan aktivasinya.
 
 Untuk setiap kalimat kita simpan aktivasi token TERAKHIR (tanda titik) di
-SEMUA layer. Hasilnya array berukuran (jumlah kalimat, jumlah layer, 1536).
+SEMUA layer. Hasilnya array berukuran (jumlah kalimat, jumlah layer, dimensi).
+
+Pilih model lewat argumen: qwen (default) atau tinyllama.
 """
 
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -11,8 +14,10 @@ import pandas as pd
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-MODEL = "Qwen/Qwen2.5-1.5B"
-REVISION = "8faed761d45a263340a0528343f099c05c9a4323"
+MODELS = {
+    "qwen": ("Qwen/Qwen2.5-1.5B", "8faed761d45a263340a0528343f099c05c9a4323"),
+    "tinyllama": ("TinyLlama/TinyLlama_v1.1", "ff3c701f2424c7625fdefb9dd470f45ef18b02d6"),
+}
 BATCH_SIZE = 32
 DATA = Path(__file__).parent.parent / "data"
 
@@ -34,6 +39,8 @@ def extract(statements, tokenizer, model):
 
         # Kalimat pendek diberi padding di kanan, jadi cari token asli terakhir.
         last = batch.attention_mask.sum(dim=1) - 1
+        last_ids = batch.input_ids.gather(1, last.unsqueeze(1))
+        assert {tokenizer.decode(i).strip() for i in last_ids} == {"."}, "Token terakhir harus titik"
         rows = torch.arange(len(last), device=model.device)
         # hidden_states: embedding + keluaran setiap layer.
         per_layer = [h[rows, last] for h in output.hidden_states]
@@ -48,14 +55,17 @@ def extract(statements, tokenizer, model):
 
 
 if __name__ == "__main__":
-    tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION, padding_side="right")
-    model = AutoModelForCausalLM.from_pretrained(MODEL, revision=REVISION, dtype=torch.float32)
+    key = sys.argv[1] if len(sys.argv) > 1 else "qwen"
+    name, revision = MODELS[key]
+    tokenizer = AutoTokenizer.from_pretrained(name, revision=revision, padding_side="right")
+    tokenizer.pad_token = tokenizer.pad_token or tokenizer.eos_token
+    model = AutoModelForCausalLM.from_pretrained(name, revision=revision, dtype=torch.float32)
     model = model.to(pick_device()).eval()
 
-    (DATA / "activations").mkdir(parents=True, exist_ok=True)
+    (DATA / "activations" / key).mkdir(parents=True, exist_ok=True)
     for name in ["cities", "neg_cities"]:
         frame = pd.read_csv(DATA / "raw" / f"{name}.csv")
         acts, logp = extract(frame.statement.tolist(), tokenizer, model)
         assert np.isfinite(acts).all(), "Ada aktivasi NaN atau tak hingga"
-        np.savez(DATA / "activations" / f"{name}.npz", activations=acts, logprobs=logp)
+        np.savez(DATA / "activations" / key / f"{name}.npz", activations=acts, logprobs=logp)
         print(f"{name}: {acts.shape}")

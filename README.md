@@ -21,7 +21,8 @@ uv run python src/download_data.py
 uv run python src/extract_activations.py
 uv run python src/train_probe.py
 uv run python src/compare_probes.py
-uv run python src/report_results.py
+uv run python src/report_results.py qwen
+uv run python src/report_results.py draw
 ```
 
 Langkah kedua mengunduh Qwen2.5-1.5B (sekitar 3 GB) saat pertama kali berjalan.
@@ -31,29 +32,33 @@ Langkah kedua mengunduh Qwen2.5-1.5B (sekitar 3 GB) saat pertama kali berjalan.
 - **Model:** Qwen2.5-1.5B (base), revisi `8faed76`.
 - **Data:** 1.496 kalimat tentang 748 kota, 50% benar.
 - **Aktivasi:** token terakhir (tanda titik), di embedding dan 28 layer.
-- **Probe:** logistic regression dan mass-mean. Mass-mean di sini tidak memakai koreksi kovarians yang dipakai paper untuk data uji yang sejenis dengan data latih.
-- **Pembagian data:** 20% kota untuk uji akhir. Satu kota tidak pernah muncul di data latih dan data uji sekaligus.
+- **Probe:** logistic regression dan mass-mean dengan prosedur paper. Setiap dataset dipusatkan sendiri-sendiri, dan probe tidak memakai bias. Mass-mean punya bentuk sederhana dan bentuk IID (dengan koreksi kovarians).
+- **Pembagian data:** 20% kota untuk uji akhir, diulang 5 kali. Satu kota tidak pernah muncul di data latih dan data uji sekaligus.
 - **Pemilihan layer:** 5-fold cross-validation, hanya pada 80% data latih.
 
 ## Hasil
 
-![Akurasi probe per layer](results/cities_per_layer.png)
+![Hasil probe per layer](results/per_layer.png)
 
-| Uji pada kota yang belum pernah dilihat | Logistic regression (layer 14) | Mass-mean (layer 11) |
-|---|---|---|
-| Kalimat biasa, akurasi | 99,3% | 98,0% |
-| Kalimat negasi, akurasi | 46,0% | 49,3% |
-| Kalimat negasi, AUC | 0,002 | 0,003 |
-| Dilatih pada keduanya: kalimat biasa, akurasi | 99,3% | 89,7% |
-| Dilatih pada keduanya: kalimat negasi, akurasi | 99,3% | 76,3% |
+Rata-rata dari 5 pembagian data, di layer 15:
 
-Baseline kata tanpa LLM mendapat 47,7%. Probe dengan label acak mendapat sekitar 50%.
+| Uji pada kota yang belum pernah dilihat | Logistic regression | Mass-mean sederhana | Mass-mean IID |
+|---|---|---|---|
+| Kalimat biasa, akurasi | 99,6% | 97,7% | 99,5% |
+| Kalimat negasi, akurasi | 5,3% | 18,7% | 26,7% |
+| Kalimat negasi, AUC | 0,012 | 0,084 | 0,200 |
+| Dilatih pada keduanya: kalimat biasa, akurasi | 99,6% | 97,4% | 99,6% |
+| Dilatih pada keduanya: kalimat negasi, akurasi | 99,5% | 92,5% | 99,7% |
+
+Baseline kata tanpa LLM mendapat 47,4%. Probe dengan label acak mendapat 48,3%.
+
+`src/train_probe.py` dan notebook memakai versi yang lebih sederhana: tanpa pemusatan per dataset dan tanpa koreksi kovarians. Karena itu, akurasi negasinya berbeda (sekitar 42-50%), tetapi AUC-nya juga menunjukkan urutan terbalik.
 
 ### Arti hasil negasi
 
 AUC 0,5 berarti tidak ada sinyal. AUC mendekati 0 berarti urutannya **terbalik**. Probe memberi skor lebih tinggi pada "Lodz is not in Poland" (salah) daripada "Lodz is not in the Dominican Republic" (benar).
 
-Jadi, probe yang dilatih hanya pada kalimat biasa kemungkinan membaca "kota dan negara ini cocok" atau "kalimat ini mungkin", bukan "kalimat ini benar". Qwen memberi probabilitas lebih tinggi pada kalimat negasi yang benar hanya di 0,5% kota. Paper asli juga melaporkan pola terbalik ini di layer awal LLaMA-2-13B. Pada 5 pembagian data, pola ini paling jelas di layer 8-15 (AUC rata-rata di bawah 0,1), lalu melemah di layer berikutnya. Informasi benar/salah untuk kedua jenis kalimat tetap bisa dibaca secara linear jika probe dilatih pada keduanya.
+Jadi, probe yang dilatih hanya pada kalimat biasa kemungkinan membaca "kota dan negara ini cocok" atau "kalimat ini mungkin", bukan "kalimat ini benar". Qwen memberi probabilitas lebih tinggi pada kalimat negasi yang benar hanya di 0,5% kota. Paper asli juga melaporkan pola terbalik ini di layer awal LLaMA-2-13B. Pada 5 pembagian data, pola ini paling jelas di layer 8-15 (AUC rata-rata di bawah 0,1 untuk logistic regression dan mass-mean sederhana), lalu melemah di layer berikutnya. Informasi benar/salah untuk kedua jenis kalimat tetap bisa dibaca secara linear jika probe dilatih pada keduanya.
 
 ## Dataset kebutuhan dan kode
 
@@ -75,7 +80,7 @@ Cara menambah aturan:
 
 ### Apakah probe lain lebih akurat?
 
-Akurasi uji rata-rata dari 5 pembagian kota. Layer ditentukan sebelum melihat hasil, dan setting probe tidak dioptimalkan.
+Akurasi uji rata-rata dari 5 pembagian kota, dengan `src/compare_probes.py` (versi sederhana, tanpa pemusatan per dataset). Layer ditentukan sebelum melihat hasil, dan setting probe tidak dioptimalkan.
 
 | Probe | Layer 5 | Layer 8 | Layer 11 | Layer 14 | Layer 20 | Layer 28 |
 |---|---|---|---|---|---|---|
@@ -90,7 +95,7 @@ Probe nonlinear (MLP dan k-NN) tidak mengalahkan logistic regression secara bera
 
 ## Keterbatasan
 
-- Hanya satu model dan satu topik. Tabel hasil utama di atas memakai satu pembagian data. Laporan memakai rata-rata 5 pembagian, jadi angkanya sedikit berbeda.
+- Hanya satu model dan satu topik.
 - Model dipilih karena terbuka dan muat di laptop, bukan dari perbandingan antar-model.
 - Model memberi probabilitas lebih tinggi pada kalimat benar di 99,9% kota. Karena itu, dataset ini tidak bisa memisahkan "benar" dari "mungkin".
 - Probe menunjukkan bahwa informasi itu ada, bukan bahwa model memakainya. Belum ada uji kausal.

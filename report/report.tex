@@ -21,7 +21,7 @@ helmihibatullah52@gmail.com}}
 \maketitle
 
 \begin{abstract}
-The output of a Large Language Model (LLM) does not always show what information is represented inside the model. This report presents a partial replication of \textit{The Geometry of Truth} by Marks and Tegmark, which studies whether LLMs linearly represent the truth of factual statements. The original study uses the LLaMA-2 family, while this work uses a smaller model, Qwen2.5-1.5B. Activations are extracted from every layer for 1,496 statements about the locations of 748 cities, and linear probes are trained to separate true statements from false ones. On cities that are not seen during training, a logistic regression probe reaches an average accuracy of 99.7\% at layer 14, while a baseline that only sees the words of the statement reaches 47.4\%. However, the same probe ranks negated statements in almost completely reversed order (AUC 0.001). This indicates that a probe trained only on affirmative statements does not read truth itself, but a feature that is correlated with it, such as the association between a city and a country. When the probe is trained on both statement types, it reaches at least 99.3\% on both. These results are consistent with observations in the original study and show that high probe accuracy alone is not enough to claim that a model represents truth.
+The output of a Large Language Model (LLM) does not always show what information is represented inside the model. This report presents a partial replication of \textit{The Geometry of Truth} by Marks and Tegmark, which studies whether LLMs linearly represent the truth of factual statements. The original study uses the LLaMA-2 family, while this work uses a smaller model, Qwen2.5-1.5B. Activations are extracted from every layer for 1,496 statements about the locations of 748 cities, and linear probes are trained to separate true statements from false ones. On cities that are not seen during training, a logistic regression probe reaches an average accuracy of 99.6\% at layer 15, while a baseline that only sees the words of the statement reaches 47.4\%. However, the same probe is correct on only 5.3\% of negated statements, which means that its answers are almost completely reversed. This indicates that a probe trained only on affirmative statements does not read truth itself, but a feature that is correlated with it, such as the association between a city and a country. When the probe is trained on both statement types, it reaches at least 99.5\% on both. These results are consistent with observations in the original study and show that high probe accuracy alone is not enough to claim that a model represents truth.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -31,7 +31,7 @@ Large Language Model, mechanistic interpretability, linear probing, truthfulness
 \section{Introduction}
 Large Language Models (LLMs) are increasingly integrated into software, including tools that support the software development process itself. Unfortunately, LLMs can produce statements that are false, and their output alone does not explain why. A model may not have the correct information, or it may have the information but not express it. These two cases look the same from the outside. Mechanistic interpretability addresses this problem by studying the internal computation of the model instead of only its output \cite{ref:ferrando2024}.
 
-This topic is related to the author's previous work. In \cite{ref:hibatullah2024}, interpretability was treated as a quality requirement that must be specified for software with machine learning features. In \cite{ref:docureco2025}, an LLM-based agent was developed to recommend updates for software documentation that no longer matches the code. Both works treat the model as a black box. This report is a first step toward looking inside it.
+The motivation for this topic comes from the author's previous work. In \cite{ref:hibatullah2024}, interpretability was treated as a quality requirement for software with machine learning features. In \cite{ref:docureco2025}, an LLM-based agent was developed to recommend updates for software documentation, but the LLM was only evaluated through its output. This report does not repeat or evaluate either work. It studies a basic question that comes before them, namely what can be read from inside an LLM.
 
 Previous research has shown that the truthfulness of a statement can be predicted from the internal activations of an LLM \cite{ref:azaria2023, ref:burns2023}. Marks and Tegmark \cite{ref:marks2024} study this in more detail with simple and unambiguous datasets, and present evidence that LLMs linearly represent truth at sufficient scale. However, their experiments only cover the LLaMA-2 family \cite{ref:touvron2023}, with 7 to 70 billion parameters. It is therefore useful to check whether the same pattern appears in a smaller model from a different family.
 
@@ -84,7 +84,7 @@ The experiment consists of four steps, as shown in Fig.~\ref{fig:pipeline}. Tabl
 \midrule
 Model & LLaMA-2 7B, 13B, 70B & Qwen2.5-1.5B \\
 Datasets & Several topics & Cities only \\
-Probes & LR, mass-mean, CCS & LR, mass-mean, 4 others \\
+Probes & LR, mass-mean, CCS & LR, mass-mean, 3 others \\
 Negation test & Yes & Yes \\
 Causal test & Yes & No \\
 \bottomrule
@@ -101,27 +101,32 @@ Two datasets from the original study are used without modification. The \texttt{
 For each statement, the activation of the last token is taken from the embedding and all 28 layers. The last token is always a period. At this position, the model has processed the whole statement, and the token itself is the same for all statements. The original study also uses the end-of-sentence punctuation token. The activations were verified by recomputing ten statements one by one on a different processor, and the results matched.
 
 \subsection{Probes}
-The two main probes follow the original study. Mass-mean probing uses the difference between the mean activation of true statements, $\mu^{+}$, and false statements, $\mu^{-}$, as its direction:
+The two main probes follow the original study and its published code. The activations of each dataset are first centered by subtracting their mean, and the probes do not use a bias. The affirmative and negated datasets are centered separately. In this work, the mean is computed only from the training cities.
+
+Mass-mean probing uses the difference between the mean activation of true statements, $\mu^{+}$, and false statements, $\mu^{-}$, as its direction:
 \begin{equation}
-\theta = \mu^{+} - \mu^{-}, \qquad
-\hat{y} = \mathbf{1}\!\left[\theta^{\top}x > \theta^{\top}\frac{\mu^{+}+\mu^{-}}{2}\right].
+\theta = \mu^{+} - \mu^{-}, \qquad \hat{y} = \mathbf{1}\left[\theta^{\top}x > 0\right].
 \end{equation}
-This is the simple form of the method. The original study also applies a covariance correction when the test data has the same distribution as the training data, which is not applied here. Logistic regression (LR) instead learns its weights $w$ and bias $b$ from the training data:
+For test data with the same distribution as the training data (IID), the original study corrects this direction with the covariance matrix $\Sigma$ of the activations within each class:
 \begin{equation}
-P(y=1 \mid x) = \frac{1}{1+e^{-(w^{\top}x+b)}}.
+\hat{y}_{\mathrm{iid}} = \mathbf{1}\left[\theta^{\top}\Sigma^{-1}x > 0\right].
 \end{equation}
-To answer RQ2, four other classifiers are added: linear discriminant analysis (LDA), a linear support vector machine (SVM), k-nearest neighbors (k-NN), and a multilayer perceptron (MLP) with 64 hidden neurons. The settings of all probes were fixed and not optimized.
+Both forms are reported here. The IID form is equivalent to linear discriminant analysis. Logistic regression (LR) instead learns its weights $w$ from the training data:
+\begin{equation}
+P(y=1 \mid x) = \frac{1}{1+e^{-w^{\top}x}}.
+\end{equation}
+The LR implementation uses standardized activations and a different optimizer from the original code. To answer RQ2, three other classifiers are added: a linear support vector machine (SVM), k-nearest neighbors (k-NN), and a multilayer perceptron (MLP) with 64 hidden neurons. The settings of all probes were fixed and not optimized.
 
 \subsection{Evaluation}
-The data is split by city, with 80\% of the cities for training and 20\% for testing. Both statements about a city are always in the same part, so a probe cannot succeed by remembering city names. All results are averages over the same five random splits, with 300 test statements in each split. Layer 14 is used as the main layer because it had the highest cross-validation accuracy for LR on the training part of the first split.
+The data is split by city, with 80\% of the cities for training and 20\% for testing. Both statements about a city are always in the same part, so a probe cannot succeed by remembering city names. All results are averages over the same five random splits, with 300 test statements in each split. Layer 15 is used as the main layer because it had the highest cross-validation accuracy for LR on the training part of the first split.
 
 Two controls are used. The first is a bag-of-words classifier, which only sees the words and does not use the LLM. The second is an LR probe trained on shuffled labels. For negated statements, the area under the ROC curve (AUC) is reported together with accuracy because it does not depend on the decision threshold. An AUC of 0.5 means that there is no signal, while an AUC close to 0 means that the ranking is reversed.
 
 \section{Results}
 \subsection{Separation Across Layers (RQ1)}
-Fig.~\ref{fig:layers}(a) shows the accuracy at each layer. At the embedding layer, the accuracy is exactly 50\% because the period has the same embedding in every statement. The accuracy of LR then increases gradually and reaches 99.5\% at layer 11. At layer 14, it reaches 99.7\%, with a range of 99.3\% to 100\% over the five splits.
+Fig.~\ref{fig:layers}(a) shows the accuracy at each layer. At the embedding layer, the accuracy is exactly 50\% because the period has the same embedding in every statement. The accuracy of LR then increases gradually and reaches 99.5\% at layer 11. At layer 15, it reaches 99.6\%, with a range of 99.3\% to 100\% over the five splits.
 
-The controls confirm that this result does not come from the words alone. The bag-of-words classifier reaches 47.4\%, and the probe with shuffled labels reaches 50.7\% at layer 14. Both are close to chance.
+The controls confirm that this result does not come from the words alone. The bag-of-words classifier reaches 47.4\%, and the probe with shuffled labels reaches 48.3\% at layer 15. Both are close to chance.
 
 \begin{figure}[!t]
 \centering
@@ -131,9 +136,9 @@ The controls confirm that this result does not come from the words alone. The ba
 \end{figure}
 
 \subsection{Comparison of Probing Methods (RQ2)}
-Table~\ref{tab:probes} compares six probes at layers that were chosen before the results were seen. At the tested layers from layer 11 onward, all probes except mass-mean remain above 96\%. The nonlinear probes, k-NN and MLP, are not better than LR at layer 14. This suggests that a linear probe is sufficient for this dataset.
+Table~\ref{tab:probes} compares six probes at layers that were chosen before the results were seen. At the tested layers from layer 11 onward, all probes except the simple form of mass-mean remain above 96\%. The nonlinear probes, k-NN and MLP, are not better than LR at layer 14. This suggests that a linear probe is sufficient for this dataset.
 
-Mass-mean decreases to 79.1\% at layer 28, while LDA remains at 99.4\%. LDA also uses the difference between the two means, but it takes the covariance of the data into account. The decrease is therefore more likely to be caused by the simple form of mass-mean used here than by the loss of information in the last layers.
+The simple form of mass-mean decreases to 79.1\% at layer 28, while the IID form remains at 98.1\%. The information is therefore still available in the last layers, but the simple form does not separate it well from other features. This shows that the covariance correction is important when the training and test data have the same distribution.
 
 \begin{table}[!t]
 \caption{Average Test Accuracy of Six Probes on Affirmative Statements (\%)}
@@ -146,9 +151,9 @@ Mass-mean decreases to 79.1\% at layer 28, while LDA remains at 99.4\%. LDA also
 \cmidrule(l){2-7}
 \textbf{Probe} & \textbf{5} & \textbf{8} & \textbf{11} & \textbf{14} & \textbf{20} & \textbf{28} \\
 \midrule
-Mass-mean & 47.1 & 76.7 & 97.8 & 97.4 & 95.3 & 79.1 \\
-Logistic regression & 79.8 & 94.4 & 99.5 & 99.7 & 99.6 & 98.6 \\
-LDA & 78.8 & 94.7 & 99.3 & 99.7 & 99.7 & 99.4 \\
+Mass-mean, simple & 47.1 & 76.7 & 97.8 & 97.4 & 95.3 & 79.1 \\
+Mass-mean, IID & 78.7 & 94.8 & 99.5 & 99.5 & 99.6 & 98.1 \\
+Logistic regression & 80.0 & 94.3 & 99.5 & 99.5 & 99.6 & 98.7 \\
 Linear SVM & 80.0 & 94.2 & 99.5 & 99.7 & 99.7 & 99.0 \\
 k-NN ($k=5$) & 71.6 & 87.5 & 98.2 & 98.5 & 98.7 & 96.7 \\
 MLP (64 neurons) & 79.1 & 94.2 & 99.1 & 99.1 & 99.2 & 99.1 \\
@@ -157,24 +162,27 @@ MLP (64 neurons) & 79.1 & 94.2 & 99.1 & 99.1 & 99.2 & 99.1 \\
 \end{table}
 
 \subsection{Transfer to Negated Statements (RQ3)}
-Table~\ref{tab:neg} shows that probes trained only on affirmative statements fail on negated statements. The accuracy of LR at layer 14 is 42.3\%, which may look like a result near chance. However, its AUC is 0.001, which means that the ranking is almost completely reversed. For example, in the first split, the probe gives a higher score to ``The city of Baoji is not in China'' (false) than to ``The city of Baoji is not in Guatemala'' (true).
+Table~\ref{tab:neg} shows that probes trained only on affirmative statements fail on negated statements. The accuracy of LR at layer 15 is only 5.3\%, far below chance. Its AUC is 0.012, which means that the ranking is almost completely reversed. For example, in the first split, the probe labels ``The city of Baoji is not in China'' (false) as true, and ``The city of Baoji is not in Guatemala'' (true) as false.
 
-Fig.~\ref{fig:layers}(b) shows that this reversal is strongest from layer 8 to layer 15, where the average AUC of both probes is below 0.1. In later layers, the AUC moves closer to 0.5, but it never clearly exceeds it. When LR is trained on both statement types, it reaches 99.3\% on affirmative statements and 99.7\% on negated statements.
+Fig.~\ref{fig:layers}(b) shows that this reversal is strongest from layer 8 to layer 15, where the average AUC of LR and the simple form of mass-mean is below 0.1. After layer 15, the average AUC of these two probes stays between 0.24 and 0.57. The IID form varies more between splits, and it is the only probe that clearly exceeds 0.5, with an AUC of 0.70 at layer 28. When LR is trained on both statement types, it reaches 99.6\% on affirmative statements and 99.5\% on negated statements.
 
 \begin{table}[!t]
-\caption{Average Results at Layer 14 on Unseen Cities}
+\caption{Average Results at Layer 15 on Unseen Cities}
 \label{tab:neg}
 \centering
-\begin{tabular}{@{}llrr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrr@{}}
 \toprule
-\textbf{Training data} & \textbf{Test result} & \textbf{LR} & \textbf{Mass-mean} \\
+ & & & \multicolumn{2}{c}{\textbf{Mass-mean}} \\
+\cmidrule(l){4-5}
+\textbf{Training data} & \textbf{Test result} & \textbf{LR} & \textbf{Simple} & \textbf{IID} \\
 \midrule
-Affirmative & Affirmative, accuracy & 99.7\% & 97.4\% \\
-Affirmative & Negated, accuracy & 42.3\% & 50.0\% \\
-Affirmative & Negated, AUC & 0.001 & 0.008 \\
+Affirmative & Affirmative, acc. & 99.6\% & 97.7\% & 99.5\% \\
+Affirmative & Negated, acc. & 5.3\% & 18.7\% & 26.7\% \\
+Affirmative & Negated, AUC & 0.012 & 0.084 & 0.200 \\
 \midrule
-Both & Affirmative, accuracy & 99.3\% & 87.7\% \\
-Both & Negated, accuracy & 99.7\% & 70.4\% \\
+Both & Affirmative, acc. & 99.6\% & 97.4\% & 99.6\% \\
+Both & Negated, acc. & 99.5\% & 92.5\% & 99.7\% \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -185,18 +193,18 @@ The results show that true and false statements about cities can be separated li
 
 The probability that the model gives to each statement offers another possible explanation. For affirmative statements, the model gives a higher probability to the true statement than to the false one for 99.9\% of the cities. For negated statements, this happens for only 0.5\% of the cities. The probe may therefore read the association between a city and a country, or how probable the statement is. This experiment cannot separate these two explanations.
 
-The reversed ranking is not a new finding. Marks and Tegmark also report that affirmative and negated statements separate in opposite directions in the early layers of LLaMA-2-13B, before they align in later layers. In this work, the reversal becomes weaker in later layers, but no alignment is observed. One possible reason is the smaller size of the model, which would be consistent with the report that more capable models have stronger truth representations \cite{ref:bao2025}. This needs to be tested with models of different sizes.
+The reversed ranking is not a new finding. Marks and Tegmark also report that affirmative and negated statements separate in opposite directions in the early layers of LLaMA-2-13B, before they align in later layers. In this work, the reversal becomes weaker in later layers, but no clear alignment is observed. One possible reason is the smaller size of the model, which would be consistent with the report that more capable models have stronger truth representations \cite{ref:bao2025}. This needs to be tested with models of different sizes.
 
 The high accuracy of LR trained on both statement types shows that the information needed to classify both types is linearly available. It does not prove that the model has one general representation of truth, because both datasets share the same topic and sentence structure.
 
 \subsection{Limitations}
-This work has several limitations. First, it only uses one model and one topic, so the findings may not generalize. Second, the model was chosen for practical reasons, not through a comparison. Third, no causal experiment was performed. The results show that the information can be read from the activations, but not that the model uses it. Finally, CCS and the covariance correction for mass-mean probing were not replicated.
+This work has several limitations. First, it only uses one model and one topic, so the findings may not generalize. Second, the model was chosen for practical reasons, not through a comparison. Third, no causal experiment was performed. The results show that the information can be read from the activations, but not that the model uses it. Finally, CCS was not replicated, and the LR implementation is not identical to the original one.
 
 \subsection{Future Work}
-The findings open several directions for future work. First, a causal experiment should be performed by changing the activations along the probe direction and measuring the effect on the output. Second, the experiment should be repeated on models with different sizes and from different families. Third, the same method can be applied to software engineering, by testing whether the activations show that a requirement and a function do not match. This is a simplified version of the documentation problem addressed in \cite{ref:docureco2025}. The negation result gives a direct lesson for this step: every requirement and every function must appear in both matching and non-matching pairs, so that the probe cannot rely on surface features. Finally, the method can be extended to low-resource languages to examine whether these representations are consistent across languages.
+The findings open several directions for future work. First, a causal experiment should be performed by changing the activations along the probe direction and measuring the effect on the output. Second, the experiment should be repeated on models with different sizes and from different families. Third, the same method can be applied to software engineering, by testing whether the activations show that a requirement and a function do not match. The negation result gives a direct lesson for this step: every requirement and every function must appear in both matching and non-matching pairs, so that the probe cannot rely on surface features. Finally, the method can be extended to low-resource languages to examine whether these representations are consistent across languages.
 
 \section{Conclusion}
-This report presented a partial replication of \textit{The Geometry of Truth} on Qwen2.5-1.5B. A linear probe can separate true and false statements about unseen cities with an average accuracy of 99.7\%, and more complex probes do not improve this result. However, a probe trained only on affirmative statements ranks negated statements in reversed order. This indicates that it reads a feature that is correlated with truth, not truth itself. The main lesson from this work is that the accuracy of a probe must be tested on data where the expected feature and its possible shortcuts give different answers.
+This report presented a partial replication of \textit{The Geometry of Truth} on Qwen2.5-1.5B. A linear probe can separate true and false statements about unseen cities with an average accuracy of 99.6\%, and more complex probes do not improve this result. However, a probe trained only on affirmative statements gives reversed answers on negated statements. This indicates that it reads a feature that is correlated with truth, not truth itself. The main lesson from this work is that the accuracy of a probe must be tested on data where the expected feature and its possible shortcuts give different answers.
 
 \section*{Code and Use of AI Assistance}
 The code is available at \url{https://github.com/mhelmih/requirement-code-probe}. It reproduces the results in this report and downloads the datasets from the repository of the original authors. Claude (Anthropic) was used to write the experiment code, to run the analysis, and to draft this report. The author takes full responsibility for its content.
