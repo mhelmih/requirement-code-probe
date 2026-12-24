@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
-data/raw/
-data/activations/
+activations/
+.ipynb_checkpoints/
 .DS_Store
 report/*.aux
 report/*.log
