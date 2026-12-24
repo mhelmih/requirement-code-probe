@@ -1,9 +1,10 @@
 # Linear Probing of True and False Statements in Small Language Models
 
-A partial replication of Marks & Tegmark, [*The Geometry of Truth*](https://arxiv.org/abs/2310.06824) (COLM 2024), on Qwen2.5-1.5B and TinyLlama-1.1B, followed by a pilot study on requirements and code.
+A partial replication of Marks & Tegmark, [*The Geometry of Truth*](https://arxiv.org/abs/2310.06824) (COLM 2024), on Qwen2.5-1.5B and TinyLlama-1.1B, with a causal test and a pilot study on requirements and code.
 
 - **Report:** [report/report.pdf](report/report.pdf)
 - **Replication:** [replication.ipynb](replication.ipynb)
+- **Causal test:** [causal_intervention.ipynb](causal_intervention.ipynb)
 - **Pilot study:** [requirement_code_pilot.ipynb](requirement_code_pilot.ipynb)
 
 ## Main results
@@ -19,6 +20,8 @@ A partial replication of Marks & Tegmark, [*The Geometry of Truth*](https://arxi
 
 A bag-of-words baseline reaches 47.4% on affirmative statements. A probe trained only on affirmative statements gives reversed answers on negated statements. It reads a feature that is correlated with truth, not truth itself.
 
+**Causal test.** Moving one activation of Qwen2.5-1.5B (layer 17, final period) along probe directions trained on both statement types changes its TRUE or FALSE answer more than all 20 control directions of the same size, at strengths 1 and 2. TinyLlama-1.1B cannot do the TRUE or FALSE task reliably, so it was not tested.
+
 **Pilot study.** On 100 rules, the probe ranks the class that satisfies a requirement above the class that does not for 78.4% of the requirements (chance: 50%). The probability that the model gives to the text performs better (86.0%), so the probe does not reveal information that the output hides.
 
 ## Reproduce
@@ -26,6 +29,7 @@ A bag-of-words baseline reaches 47.4% on affirmative statements. A probe trained
 ```bash
 uv sync
 uv run jupyter nbconvert --to notebook --execute --inplace replication.ipynb
+uv run jupyter nbconvert --to notebook --execute --inplace causal_intervention.ipynb
 uv run jupyter nbconvert --to notebook --execute --inplace requirement_code_pilot.ipynb
 ```
 
@@ -33,6 +37,6 @@ The first run downloads the models (about 7.5 GB) and stores the activations in 
 
 ## Scope
 
-This work does not include CCS or causal interventions. The pilot dataset is small and synthetic. See the report for all limitations.
+This work does not include CCS. The causal test covers one model, one token, and one layer. The pilot dataset is small and synthetic. See the report for all limitations.
 
 Claude (Anthropic) was used to write the code, draft the pilot rules, run the analysis, and draft the report.

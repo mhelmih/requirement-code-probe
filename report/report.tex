@@ -21,7 +21,7 @@ helmihibatullah52@gmail.com}}
 \maketitle
 
 \begin{abstract}
-The output of a Large Language Model (LLM) does not always show what information is represented inside the model. This report presents a partial replication of \textit{The Geometry of Truth} by Marks and Tegmark, which studies whether LLMs linearly represent the truth of factual statements. The original study uses the LLaMA-2 family, while this work uses two smaller models, Qwen2.5-1.5B and TinyLlama-1.1B. Linear probes are trained on the activations of 1,496 statements about the locations of 748 cities. On unseen cities, a logistic regression probe reaches an average accuracy of 99.6\% and 99.0\%, while a baseline that only sees the words reaches 47.4\%. However, the same probes are correct on only 5.3\% and 4.9\% of negated statements, so their answers are almost completely reversed. This indicates that the probes read a feature that is correlated with truth, not truth itself. The method is then applied in a pilot study on 100 rules, each with software requirements and classes that match or do not match. The probe ranks the class that satisfies a requirement above the class that does not for 78.4\% of the requirements, but it does not outperform the probability that the model gives to the text. These results show that high probe accuracy alone is not enough to claim that a model represents truth or consistency.
+The output of a Large Language Model (LLM) does not always show what information is represented inside the model. This report presents a partial replication of \textit{The Geometry of Truth} by Marks and Tegmark, which studies whether LLMs linearly represent the truth of factual statements. The original study uses the LLaMA-2 family, while this work uses two smaller models, Qwen2.5-1.5B and TinyLlama-1.1B. Linear probes are trained on the activations of 1,496 statements about the locations of 748 cities. On unseen cities, a logistic regression probe reaches an average accuracy of 99.6\% and 99.0\%, while a baseline that only sees the words reaches 47.4\%. However, the same probes are correct on only 5.3\% and 4.9\% of negated statements, so their answers are almost completely reversed. This indicates that the probes read a feature that is correlated with truth, not truth itself. In a causal test on Qwen2.5-1.5B, moving one activation along probe directions trained on both statement types shifts the TRUE or FALSE answer of the model more than 20 control directions of the same size, as long as the change is moderate. The method is then applied in a pilot study on 100 rules, each with software requirements and classes that match or do not match. The probe ranks the class that satisfies a requirement above the class that does not for 78.4\% of the requirements, but it does not outperform the probability that the model gives to the text. These results show that high probe accuracy alone is not enough to claim that a model represents truth or consistency.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -40,10 +40,11 @@ To address this, this report seeks to answer the following questions:
     \item[\textbf{RQ1}] Can true and false statements be separated linearly from the activations of small LLMs, and at which layers?
     \item[\textbf{RQ2}] Does the choice of probing method change the result?
     \item[\textbf{RQ3}] Does a probe trained on affirmative statements still work on negated statements?
-    \item[\textbf{RQ4}] Can the same method read whether a class satisfies a requirement?
+    \item[\textbf{RQ4}] Do the directions found by the probes influence the answer of the model?
+    \item[\textbf{RQ5}] Can the same method read whether a class satisfies a requirement?
 \end{itemize}
 
-The remainder of this report is organized as follows. Section II explains the background. Section III describes the methodology. Section IV presents the results. Section V presents the pilot study on requirements and code. Section VI discusses the findings and limitations, and Section VII concludes the report.
+The remainder of this report is organized as follows. Section II explains the background. Section III describes the methodology. Section IV presents the results. Section V presents the causal test, and Section VI presents the pilot study on requirements and code. Section VII discusses the findings and limitations, and Section VIII concludes the report.
 
 \section{Background}
 \subsection{Activations and Linear Probes}
@@ -88,7 +89,8 @@ Models & LLaMA-2 7B, 13B, 70B & Qwen2.5-1.5B, \\
 Datasets & Several topics & Cities only \\
 Probes & LR, mass-mean, CCS & LR, mass-mean, 3 others \\
 Negation test & Yes & Yes \\
-Causal test & Yes & No \\
+Causal test & Yes & Yes, one model, \\
+ & & one token, one layer \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -192,9 +194,54 @@ Both & Negated, accuracy & 99.5\% & 92.5\% & 99.7\% & 98.3\% & 69.0\% & 94.0\% \
 \end{tabular}
 \end{table*}
 
+\section{Causal Test}
+\subsection{Design}
+The probes show which information can be read from the activations, but not whether the model uses it. The causal test therefore changes the activations and measures the effect on the answer (RQ4). It follows the idea of the original study, but it only changes one token at one layer.
+
+The model receives four examples of statements with the answer TRUE or FALSE, followed by a new statement. The score is the difference between the log-probabilities of TRUE and FALSE. The test is only meaningful if the model can do this task, so both models were first tested on 50 training cities. Qwen2.5-1.5B answers 99\% of the affirmative statements correctly, and its score separates true and false negated statements with an AUC of 0.996. TinyLlama-1.1B only reaches 65\% and 50\% accuracy, so it is excluded.
+
+The layer was selected without the probes. The activation of the period was swapped between the true and the false statement about the same city, and layer 17 had the strongest effect on the answer. For 50 unseen cities, a direction is then added to the activation of the period in false statements and subtracted in true statements. The directions of LR and the simple form of mass-mean are compared with ten random directions and ten mass-mean directions from shuffled labels. All directions have the same length. A strength of 1 is the average distance between false and true affirmative statements.
+
+\subsection{Results}
+The swap shows that the period only influences the answer in a few layers. The effect is concentrated in layers 16 to 18, and it is zero from layer 21 onward. However, the probes still reach high accuracy in these last layers. Information that can be read from an activation is therefore not always used by the model at that position.
+
+Table~\ref{tab:causal} and Fig.~\ref{fig:causal} show the effect of the directions. At strengths 1 and 2, the directions trained on both statement types have a larger effect than all 20 controls, for affirmative and negated statements. At strength 2, they change 23\% to 30\% of the correct answers on affirmative statements and 83\% to 93\% on negated statements. On average, the controls change at most 10\%. Negated statements are easier to change because the original scores of true and false statements are closer to each other.
+
+The directions trained only on affirmative statements have a smaller effect. At strength 1, they are only slightly stronger than the strongest control. At strength 2, LR is not stronger than the strongest control on negated statements. At strength 4, the change is larger than the average activation itself, and the effect of LR trained on both statement types on negated statements (1.06) falls below the strongest control (1.47). The result therefore only holds for moderate changes.
+
+\begin{table}[!t]
+\caption{Shift Toward the Opposite Answer, Strengths 1 and 2}
+\label{tab:causal}
+\centering
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Affirmative}} & \multicolumn{2}{c}{\textbf{Negated}} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+\textbf{Direction (training data)} & \textbf{1} & \textbf{2} & \textbf{1} & \textbf{2} \\
+\midrule
+LR (both) & 1.43 & 2.48 & 1.57 & 1.66 \\
+Mass-mean (both) & 1.19 & 2.11 & 1.35 & 1.76 \\
+LR (affirmative) & 0.53 & 0.92 & 0.62 & 1.03 \\
+Mass-mean (affirmative) & 0.57 & 1.46 & 0.66 & 1.17 \\
+\midrule
+Random, average & 0.06 & 0.27 & $-$0.09 & 0.04 \\
+Shuffled labels, average & 0.11 & 0.29 & 0.06 & 0.21 \\
+Strongest of 20 controls & 0.42 & 0.75 & 0.61 & 1.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_causal.pdf}
+\caption{Effect of moving the activation of the period at layer 17 of Qwen2.5-1.5B. The gray area shows the range of the 20 control directions.}
+\label{fig:causal}
+\end{figure*}
+
 \section{Pilot Study: Requirements and Code}
 \subsection{Design}
-The pilot study applies the method to a software engineering problem (RQ4). It uses 100 rules that cover ten types of logic, such as thresholds, ordering, and state changes. Each rule has two versions of a requirement and two versions of a small Python class. For example, one rule contains the requirements ``A discount applies to purchases of at least 100 dollars'' and ``A discount applies to purchases below 100 dollars'', and one class for each of them.
+The pilot study applies the method to a software engineering problem (RQ5). It uses 100 rules that cover ten types of logic, such as thresholds, ordering, and state changes. Each rule has two versions of a requirement and two versions of a small Python class. For example, one rule contains the requirements ``A discount applies to purchases of at least 100 dollars'' and ``A discount applies to purchases below 100 dollars'', and one class for each of them.
 
 Each rule gives two matching pairs and two non-matching pairs, or 400 examples in total. Every requirement and every class appears once with each label. A classifier therefore cannot succeed by looking only at the requirement or only at the class. The labels were verified by running every class on test cases. The rules were drafted by Claude, and the author reviewed 55 of them.
 
@@ -245,16 +292,16 @@ The probability that the model gives to each statement offers another possible e
 
 The reversed ranking is not a new finding. Marks and Tegmark also report that affirmative and negated statements separate in opposite directions in the early layers of LLaMA-2-13B, before they align in later layers. In this work, the reversal becomes weaker in the later layers of Qwen2.5-1.5B and remains strong in TinyLlama-1.1B, but no clear alignment is observed in either model. One possible reason is the smaller size of the models, which would be consistent with the report that more capable models have stronger truth representations \cite{ref:bao2025}. This needs to be tested with models of different sizes.
 
-The high accuracy of LR trained on both statement types shows that the information needed to classify both types is linearly available. It does not prove that the model has one general representation of truth, because both datasets share the same topic and sentence structure.
+The high accuracy of LR trained on both statement types shows that the information needed to classify both types is linearly available. The causal test adds that these directions also influence the answer of Qwen2.5-1.5B, while the directions trained only on affirmative statements have a weaker effect. This does not prove that the model has one general representation of truth, because both datasets share the same topic and sentence structure.
 
 \subsection{Limitations}
-This work has several limitations. First, the replication uses two small models and one topic, so the findings may not generalize. Second, the pilot dataset is small and synthetic, was drafted by an LLM, and was tested on one model only. The two versions of each rule are often direct opposites, which is easier than real inconsistencies between requirements and code. Third, no causal experiment was performed. The results show that the information can be read from the activations, but not that the model uses it. Finally, CCS was not replicated, and the LR implementation is not identical to the original one.
+This work has several limitations. First, the replication uses two small models and one topic, so the findings may not generalize. Second, the pilot dataset is small and synthetic, was drafted by an LLM, and was tested on one model only. The two versions of each rule are often direct opposites, which is easier than real inconsistencies between requirements and code. Third, the causal test covers one model, one prompt, one token, and one layer, with 20 controls. A direction that only makes the answer TRUE more likely would have the same effect, so the test does not prove that the direction represents truth. No causal test was performed in the pilot study. Finally, CCS was not replicated, and the LR implementation is not identical to the original one.
 
 \subsection{Future Work}
-The findings open several directions for future work. First, a causal experiment should be performed by changing the activations along the probe direction and measuring the effect on the output. Second, the experiment should be repeated on larger models, including the LLaMA-2 models from the original study. Third, the pilot study should be extended with real requirements and code, and with cases where matching code is not the most probable code. This would separate consistency from probability. Finally, the method can be extended to low-resource languages to examine whether these representations are consistent across languages.
+The findings open several directions for future work. First, the causal test should be extended to more tokens and layers, and to prompts in which the meaning of the answers is reversed. Second, the experiment should be repeated on larger models, including the LLaMA-2 models from the original study. Third, the pilot study should be extended with real requirements and code, and with cases where matching code is not the most probable code. This would separate consistency from probability. Finally, the method can be extended to low-resource languages to examine whether these representations are consistent across languages.
 
 \section{Conclusion}
-This report presented a partial replication of \textit{The Geometry of Truth} on two small models. A linear probe can separate true and false statements about unseen cities with an average accuracy of 99.6\% for Qwen2.5-1.5B and 99.0\% for TinyLlama-1.1B. However, probes trained only on affirmative statements give reversed answers on negated statements. This indicates that they read a feature that is correlated with truth, not truth itself. The pilot study shows that the relation between a requirement and a class can also be read from the activations, but only as a relative signal that is not better than the probability given by the model. The main lesson from this work is that a probe must be tested on data where the expected feature and its possible shortcuts give different answers.
+This report presented a partial replication of \textit{The Geometry of Truth} on two small models. A linear probe can separate true and false statements about unseen cities with an average accuracy of 99.6\% for Qwen2.5-1.5B and 99.0\% for TinyLlama-1.1B. However, probes trained only on affirmative statements give reversed answers on negated statements. This indicates that they read a feature that is correlated with truth, not truth itself. Directions trained on both statement types also influence the answer of Qwen2.5-1.5B, which indicates that the model uses this information. The pilot study shows that the relation between a requirement and a class can also be read from the activations, but only as a relative signal that is not better than the probability given by the model. The main lesson from this work is that a probe must be tested on data where the expected feature and its possible shortcuts give different answers.
 
 \section*{Code and Use of AI Assistance}
 The code is available at \url{https://github.com/mhelmih/requirement-code-probe}. It reproduces the results in this report and reads the city datasets from the repository of the original authors. Claude (Anthropic) was used to write the experiment code, to draft the rules of the pilot study, to run the analysis, and to draft this report. The author takes full responsibility for its content.
