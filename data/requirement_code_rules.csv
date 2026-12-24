@@ -1,26 +1,26 @@
-rule_id,category,reviewed,requirement_a,requirement_b,code_a,code_b,cases
-store_discount,threshold,True,A discount applies to purchases of at least 100 dollars.,A discount applies to purchases below 100 dollars.,"class DiscountPolicy:
+rule_id,category,requirement_a,requirement_b,code_a,code_b,cases
+store_discount,threshold,A discount applies to purchases of at least 100 dollars.,A discount applies to purchases below 100 dollars.,"class DiscountPolicy:
     def has_discount(self, total):
         return total >= 100","class DiscountPolicy:
     def has_discount(self, total):
         return total < 100","DiscountPolicy().has_discount(99) -> A: False | B: True
 DiscountPolicy().has_discount(100) -> A: True | B: False
 DiscountPolicy().has_discount(101) -> A: True | B: False"
-password_length,threshold,True,A password is valid when it has more than 8 characters.,A password is valid when it has at least 8 characters.,"class PasswordRule:
+password_length,threshold,A password is valid when it has more than 8 characters.,A password is valid when it has at least 8 characters.,"class PasswordRule:
     def is_valid(self, password):
         return len(password) > 8","class PasswordRule:
     def is_valid(self, password):
         return len(password) >= 8","PasswordRule().is_valid('abcdefg') -> A: False | B: False
 PasswordRule().is_valid('abcdefgh') -> A: False | B: True
 PasswordRule().is_valid('abcdefghi') -> A: True | B: True"
-free_shipping,threshold,True,Shipping is free for packages that weigh less than 2 kilograms.,Shipping is free for packages that weigh 2 kilograms or less.,"class ShippingPolicy:
+free_shipping,threshold,Shipping is free for packages that weigh less than 2 kilograms.,Shipping is free for packages that weigh 2 kilograms or less.,"class ShippingPolicy:
     def is_free(self, weight):
         return weight < 2","class ShippingPolicy:
     def is_free(self, weight):
         return weight <= 2","ShippingPolicy().is_free(1) -> A: True | B: True
 ShippingPolicy().is_free(2) -> A: False | B: True
 ShippingPolicy().is_free(3) -> A: False | B: False"
-temperature_alarm,threshold,True,The alarm is raised when the temperature is above the limit.,The alarm is raised when the temperature is below the limit.,"class TemperatureMonitor:
+temperature_alarm,threshold,The alarm is raised when the temperature is above the limit.,The alarm is raised when the temperature is below the limit.,"class TemperatureMonitor:
     def __init__(self, limit):
         self.limit = limit
 
@@ -33,7 +33,7 @@ temperature_alarm,threshold,True,The alarm is raised when the temperature is abo
         return temperature < self.limit","TemperatureMonitor(30).raises_alarm(31) -> A: True | B: False
 TemperatureMonitor(30).raises_alarm(30) -> A: False | B: False
 TemperatureMonitor(30).raises_alarm(29) -> A: False | B: True"
-overtime_pay,threshold,True,Employees who work more than 40 hours in a week receive overtime pay.,Employees who work more than 48 hours in a week receive overtime pay.,"class OvertimePolicy:
+overtime_pay,threshold,Employees who work more than 40 hours in a week receive overtime pay.,Employees who work more than 48 hours in a week receive overtime pay.,"class OvertimePolicy:
     def is_eligible(self, hours):
         return hours > 40","class OvertimePolicy:
     def is_eligible(self, hours):
@@ -41,7 +41,7 @@ overtime_pay,threshold,True,Employees who work more than 40 hours in a week rece
 OvertimePolicy().is_eligible(41) -> A: True | B: False
 OvertimePolicy().is_eligible(48) -> A: True | B: False
 OvertimePolicy().is_eligible(49) -> A: True | B: True"
-stock_reorder,threshold,True,A product is reordered when fewer than 10 units are left.,A product is reordered when 10 or fewer units are left.,"class Inventory:
+stock_reorder,threshold,A product is reordered when fewer than 10 units are left.,A product is reordered when 10 or fewer units are left.,"class Inventory:
     def __init__(self, units):
         self.units = units
 
@@ -54,14 +54,14 @@ stock_reorder,threshold,True,A product is reordered when fewer than 10 units are
         return self.units <= 10","Inventory(9).needs_reorder() -> A: True | B: True
 Inventory(10).needs_reorder() -> A: False | B: True
 Inventory(11).needs_reorder() -> A: False | B: False"
-exam_pass,threshold,True,A student passes unless the score is under 60.,A student passes only when the score is over 60.,"class ExamGrader:
+exam_pass,threshold,A student passes unless the score is under 60.,A student passes only when the score is over 60.,"class ExamGrader:
     def has_passed(self, score):
         return score >= 60","class ExamGrader:
     def has_passed(self, score):
         return score > 60","ExamGrader().has_passed(59) -> A: False | B: False
 ExamGrader().has_passed(60) -> A: True | B: False
 ExamGrader().has_passed(61) -> A: True | B: True"
-account_lock,threshold,True,An account is locked once it has 3 failed login attempts.,An account is locked once it has 5 failed login attempts.,"class LoginGuard:
+account_lock,threshold,An account is locked once it has 3 failed login attempts.,An account is locked once it has 5 failed login attempts.,"class LoginGuard:
     def __init__(self, failed_attempts):
         self.failed_attempts = failed_attempts
 
@@ -75,14 +75,14 @@ account_lock,threshold,True,An account is locked once it has 3 failed login atte
 LoginGuard(3).is_locked() -> A: True | B: False
 LoginGuard(4).is_locked() -> A: True | B: False
 LoginGuard(5).is_locked() -> A: True | B: True"
-child_ticket,threshold,True,A child ticket is sold to visitors who are younger than 12.,A child ticket is sold to visitors who are 12 or younger.,"class TicketOffice:
+child_ticket,threshold,A child ticket is sold to visitors who are younger than 12.,A child ticket is sold to visitors who are 12 or younger.,"class TicketOffice:
     def gets_child_ticket(self, age):
         return age < 12","class TicketOffice:
     def gets_child_ticket(self, age):
         return age <= 12","TicketOffice().gets_child_ticket(11) -> A: True | B: True
 TicketOffice().gets_child_ticket(12) -> A: False | B: True
 TicketOffice().gets_child_ticket(13) -> A: False | B: False"
-upload_size,threshold,True,A file is rejected when it is larger than the size limit.,A file is rejected when it is smaller than the size limit.,"class UploadValidator:
+upload_size,threshold,A file is rejected when it is larger than the size limit.,A file is rejected when it is smaller than the size limit.,"class UploadValidator:
     def __init__(self, size_limit):
         self.size_limit = size_limit
 
@@ -95,20 +95,20 @@ upload_size,threshold,True,A file is rejected when it is larger than the size li
         return file_size < self.size_limit","UploadValidator(5).is_rejected(6) -> A: True | B: False
 UploadValidator(5).is_rejected(5) -> A: False | B: False
 UploadValidator(5).is_rejected(4) -> A: False | B: True"
-library_notice,condition,True,The library sends a notice to members who have no unpaid fine.,The library sends a notice to members who have an unpaid fine.,"class Library:
+library_notice,condition,The library sends a notice to members who have no unpaid fine.,The library sends a notice to members who have an unpaid fine.,"class Library:
     def should_notify(self, unpaid_fine):
         return unpaid_fine == 0","class Library:
     def should_notify(self, unpaid_fine):
         return unpaid_fine > 0","Library().should_notify(0) -> A: True | B: False
 Library().should_notify(1) -> A: False | B: True
 Library().should_notify(50) -> A: False | B: True"
-hidden_comment,condition,True,Hidden comments are visible only to moderators.,Hidden comments are visible only to users who are not moderators.,"class CommentSection:
+hidden_comment,condition,Hidden comments are visible only to moderators.,Hidden comments are visible only to users who are not moderators.,"class CommentSection:
     def can_see_hidden(self, is_moderator):
         return is_moderator","class CommentSection:
     def can_see_hidden(self, is_moderator):
         return not is_moderator","CommentSection().can_see_hidden(True) -> A: True | B: False
 CommentSection().can_see_hidden(False) -> A: False | B: True"
-store_order,condition,True,Customers can place an order only while the store is open.,Customers can place an order only while the store is closed.,"class Store:
+store_order,condition,Customers can place an order only while the store is open.,Customers can place an order only while the store is closed.,"class Store:
     def __init__(self, is_open):
         self.is_open = is_open
 
@@ -120,25 +120,25 @@ store_order,condition,True,Customers can place an order only while the store is 
     def accepts_orders(self):
         return not self.is_open","Store(True).accepts_orders() -> A: True | B: False
 Store(False).accepts_orders() -> A: False | B: True"
-printed_receipt,condition,True,A printed receipt is given to customers without an email address.,A printed receipt is given to customers with an email address.,"class Cashier:
+printed_receipt,condition,A printed receipt is given to customers without an email address.,A printed receipt is given to customers with an email address.,"class Cashier:
     def prints_receipt(self, email):
         return email is None","class Cashier:
     def prints_receipt(self, email):
         return email is not None","Cashier().prints_receipt(None) -> A: True | B: False
 Cashier().prints_receipt('ana@example.com') -> A: False | B: True"
-device_backup,condition,True,The backup runs only when the device is charging.,The backup runs only when the device is not charging.,"class BackupService:
+device_backup,condition,The backup runs only when the device is charging.,The backup runs only when the device is not charging.,"class BackupService:
     def can_run(self, is_charging):
         return is_charging","class BackupService:
     def can_run(self, is_charging):
         return not is_charging","BackupService().can_run(True) -> A: True | B: False
 BackupService().can_run(False) -> A: False | B: True"
-sales_tax,condition,False,Tax is charged to customers without an exemption certificate.,Tax is charged to customers with an exemption certificate.,"class TaxPolicy:
+sales_tax,condition,Tax is charged to customers without an exemption certificate.,Tax is charged to customers with an exemption certificate.,"class TaxPolicy:
     def charges_tax(self, has_certificate):
         return not has_certificate","class TaxPolicy:
     def charges_tax(self, has_certificate):
         return has_certificate","TaxPolicy().charges_tax(True) -> A: False | B: True
 TaxPolicy().charges_tax(False) -> A: True | B: False"
-task_reminder,condition,False,A reminder is sent for a task that is not finished.,A reminder is sent for a task that is finished.,"class Task:
+task_reminder,condition,A reminder is sent for a task that is not finished.,A reminder is sent for a task that is finished.,"class Task:
     def __init__(self, is_finished):
         self.is_finished = is_finished
 
@@ -150,13 +150,13 @@ task_reminder,condition,False,A reminder is sent for a task that is not finished
     def needs_reminder(self):
         return self.is_finished","Task(True).needs_reminder() -> A: False | B: True
 Task(False).needs_reminder() -> A: True | B: False"
-product_return,condition,False,A product can be returned only if its package is still closed.,A product can be returned only if its package has been opened.,"class ReturnPolicy:
+product_return,condition,A product can be returned only if its package is still closed.,A product can be returned only if its package has been opened.,"class ReturnPolicy:
     def can_return(self, is_opened):
         return not is_opened","class ReturnPolicy:
     def can_return(self, is_opened):
         return is_opened","ReturnPolicy().can_return(True) -> A: False | B: True
 ReturnPolicy().can_return(False) -> A: True | B: False"
-browse_button,condition,False,The browse button is highlighted when the cart is empty.,The browse button is highlighted when the cart has at least one item.,"class Cart:
+browse_button,condition,The browse button is highlighted when the cart is empty.,The browse button is highlighted when the cart has at least one item.,"class Cart:
     def __init__(self, items):
         self.items = items
 
@@ -169,13 +169,13 @@ browse_button,condition,False,The browse button is highlighted when the cart is 
         return len(self.items) > 0","Cart([]).highlights_browse() -> A: True | B: False
 Cart(['pen']).highlights_browse() -> A: False | B: True
 Cart(['pen', 'book']).highlights_browse() -> A: False | B: True"
-meeting_notes,condition,False,Meeting notes are sent only to participants who are not employees.,Meeting notes are sent only to participants who are employees.,"class MeetingNotes:
+meeting_notes,condition,Meeting notes are sent only to participants who are not employees.,Meeting notes are sent only to participants who are employees.,"class MeetingNotes:
     def is_sent_to(self, is_employee):
         return not is_employee","class MeetingNotes:
     def is_sent_to(self, is_employee):
         return is_employee","MeetingNotes().is_sent_to(True) -> A: False | B: True
 MeetingNotes().is_sent_to(False) -> A: True | B: False"
-leave_approval,combination,True,A leave request is approved when both the manager and HR accept it.,A leave request is approved when at least one of the manager and HR accepts it.,"class LeaveRequest:
+leave_approval,combination,A leave request is approved when both the manager and HR accept it.,A leave request is approved when at least one of the manager and HR accepts it.,"class LeaveRequest:
     def is_approved(self, manager_accepts, hr_accepts):
         return manager_accepts and hr_accepts","class LeaveRequest:
     def is_approved(self, manager_accepts, hr_accepts):
@@ -183,7 +183,7 @@ leave_approval,combination,True,A leave request is approved when both the manage
 LeaveRequest().is_approved(True, False) -> A: False | B: True
 LeaveRequest().is_approved(False, True) -> A: False | B: True
 LeaveRequest().is_approved(False, False) -> A: False | B: False"
-loan_approval,combination,True,"A loan is approved when the applicant has a stable job, a guarantor, or both.",A loan is approved only when the applicant has a stable job and a guarantor.,"class LoanOffice:
+loan_approval,combination,"A loan is approved when the applicant has a stable job, a guarantor, or both.",A loan is approved only when the applicant has a stable job and a guarantor.,"class LoanOffice:
     def is_approved(self, has_job, has_guarantor):
         return has_job or has_guarantor","class LoanOffice:
     def is_approved(self, has_job, has_guarantor):
@@ -191,7 +191,7 @@ loan_approval,combination,True,"A loan is approved when the applicant has a stab
 LoanOffice().is_approved(True, False) -> A: True | B: False
 LoanOffice().is_approved(False, True) -> A: True | B: False
 LoanOffice().is_approved(False, False) -> A: False | B: False"
-door_access,combination,True,The door opens only with a valid card and a correct PIN.,"The door opens with a valid card, a correct PIN, or both.","class DoorLock:
+door_access,combination,The door opens only with a valid card and a correct PIN.,"The door opens with a valid card, a correct PIN, or both.","class DoorLock:
     def opens(self, card_valid, pin_correct):
         return card_valid and pin_correct","class DoorLock:
     def opens(self, card_valid, pin_correct):
@@ -199,7 +199,7 @@ door_access,combination,True,The door opens only with a valid card and a correct
 DoorLock().opens(True, False) -> A: False | B: True
 DoorLock().opens(False, True) -> A: False | B: True
 DoorLock().opens(False, False) -> A: False | B: False"
-scholarship,combination,True,A scholarship requires a grade of at least 85 and an income below 500.,"A scholarship requires a grade of at least 85, an income below 500, or both.","class Scholarship:
+scholarship,combination,A scholarship requires a grade of at least 85 and an income below 500.,"A scholarship requires a grade of at least 85, an income below 500, or both.","class Scholarship:
     def is_eligible(self, grade, income):
         return grade >= 85 and income < 500","class Scholarship:
     def is_eligible(self, grade, income):
@@ -207,7 +207,7 @@ scholarship,combination,True,A scholarship requires a grade of at least 85 and a
 Scholarship().is_eligible(85, 500) -> A: False | B: True
 Scholarship().is_eligible(84, 499) -> A: False | B: True
 Scholarship().is_eligible(84, 500) -> A: False | B: False"
-house_alarm,combination,True,The alarm sounds when the door is open and nobody is home.,The alarm sounds when the door is open and somebody is home.,"class HouseAlarm:
+house_alarm,combination,The alarm sounds when the door is open and nobody is home.,The alarm sounds when the door is open and somebody is home.,"class HouseAlarm:
     def sounds(self, door_open, somebody_home):
         return door_open and not somebody_home","class HouseAlarm:
     def sounds(self, door_open, somebody_home):
@@ -215,7 +215,7 @@ house_alarm,combination,True,The alarm sounds when the door is open and nobody i
 HouseAlarm().sounds(True, True) -> A: False | B: True
 HouseAlarm().sounds(False, False) -> A: False | B: False
 HouseAlarm().sounds(False, True) -> A: False | B: False"
-article_publish,combination,False,An article is published when it is reviewed and has no open comments.,"An article is published when it is reviewed, even if it has open comments.","class Article:
+article_publish,combination,An article is published when it is reviewed and has no open comments.,"An article is published when it is reviewed, even if it has open comments.","class Article:
     def __init__(self, is_reviewed, open_comments):
         self.is_reviewed = is_reviewed
         self.open_comments = open_comments
@@ -231,7 +231,7 @@ article_publish,combination,False,An article is published when it is reviewed an
 Article(True, 2).can_publish() -> A: False | B: True
 Article(False, 0).can_publish() -> A: False | B: False
 Article(False, 2).can_publish() -> A: False | B: False"
-same_day_delivery,combination,False,Same-day delivery is offered for products in stock that are ordered before 12:00.,Same-day delivery is offered for products in stock that are ordered at 12:00 or later.,"class DeliveryService:
+same_day_delivery,combination,Same-day delivery is offered for products in stock that are ordered before 12:00.,Same-day delivery is offered for products in stock that are ordered at 12:00 or later.,"class DeliveryService:
     def offers_same_day(self, hour, in_stock):
         return in_stock and hour < 12","class DeliveryService:
     def offers_same_day(self, hour, in_stock):
@@ -239,7 +239,7 @@ same_day_delivery,combination,False,Same-day delivery is offered for products in
 DeliveryService().offers_same_day(12, True) -> A: False | B: True
 DeliveryService().offers_same_day(11, False) -> A: False | B: False
 DeliveryService().offers_same_day(12, False) -> A: False | B: False"
-free_parking,combination,False,Parking is free for every resident and for every electric car.,Parking is free only for residents who drive an electric car.,"class ParkingLot:
+free_parking,combination,Parking is free for every resident and for every electric car.,Parking is free only for residents who drive an electric car.,"class ParkingLot:
     def is_free(self, is_resident, is_electric):
         return is_resident or is_electric","class ParkingLot:
     def is_free(self, is_resident, is_electric):
@@ -247,7 +247,7 @@ free_parking,combination,False,Parking is free for every resident and for every 
 ParkingLot().is_free(True, False) -> A: True | B: False
 ParkingLot().is_free(False, True) -> A: True | B: False
 ParkingLot().is_free(False, False) -> A: False | B: False"
-contact_form,combination,False,A contact form is valid when exactly one of email and phone is given.,A contact form is valid when at least one of email and phone is given.,"class ContactForm:
+contact_form,combination,A contact form is valid when exactly one of email and phone is given.,A contact form is valid when at least one of email and phone is given.,"class ContactForm:
     def is_valid(self, has_email, has_phone):
         return has_email != has_phone","class ContactForm:
     def is_valid(self, has_email, has_phone):
@@ -255,7 +255,7 @@ contact_form,combination,False,A contact form is valid when exactly one of email
 ContactForm().is_valid(True, False) -> A: True | B: True
 ContactForm().is_valid(False, True) -> A: True | B: True
 ContactForm().is_valid(False, False) -> A: False | B: False"
-seat_booking,combination,False,A seat can be booked when it is neither reserved nor broken.,"A seat can be booked when it is not reserved, even if it is broken.","class Seat:
+seat_booking,combination,A seat can be booked when it is neither reserved nor broken.,"A seat can be booked when it is not reserved, even if it is broken.","class Seat:
     def __init__(self, is_reserved, is_broken):
         self.is_reserved = is_reserved
         self.is_broken = is_broken
@@ -271,20 +271,20 @@ seat_booking,combination,False,A seat can be booked when it is neither reserved 
 Seat(False, True).can_book() -> A: False | B: True
 Seat(True, False).can_book() -> A: False | B: False
 Seat(True, True).can_book() -> A: False | B: False"
-offer_selection,selection,True,The system selects the offer with the highest price.,The system selects the offer with the lowest price.,"class OfferSelector:
+offer_selection,selection,The system selects the offer with the highest price.,The system selects the offer with the lowest price.,"class OfferSelector:
     def select(self, prices):
         return max(prices)","class OfferSelector:
     def select(self, prices):
         return min(prices)","OfferSelector().select([30, 10, 20]) -> A: 30 | B: 10
 OfferSelector().select([5, 8]) -> A: 8 | B: 5
 OfferSelector().select([7]) -> A: 7 | B: 7"
-driver_assignment,selection,True,A trip is assigned to the driver with the shortest distance.,A trip is assigned to the driver with the longest distance.,"class Dispatcher:
+driver_assignment,selection,A trip is assigned to the driver with the shortest distance.,A trip is assigned to the driver with the longest distance.,"class Dispatcher:
     def assign(self, distances):
         return min(distances, key=distances.get)","class Dispatcher:
     def assign(self, distances):
         return max(distances, key=distances.get)","Dispatcher().assign({'Ana': 4, 'Budi': 1, 'Citra': 7}) -> A: 'Budi' | B: 'Citra'
 Dispatcher().assign({'Ana': 2, 'Budi': 3}) -> A: 'Ana' | B: 'Budi'"
-backup_restore,selection,True,The system restores the most recent backup.,The system restores the oldest backup.,"class BackupStore:
+backup_restore,selection,The system restores the most recent backup.,The system restores the oldest backup.,"class BackupStore:
     def __init__(self, dates):
         self.dates = dates
 
@@ -296,7 +296,7 @@ backup_restore,selection,True,The system restores the most recent backup.,The sy
     def restore(self):
         return min(self.dates)","BackupStore(['2026-02-01', '2026-03-01', '2026-01-01']).restore() -> A: '2026-03-01' | B: '2026-01-01'
 BackupStore(['2026-05-01', '2026-05-02']).restore() -> A: '2026-05-02' | B: '2026-05-01'"
-next_customer,selection,True,The counter serves the customer who arrived first.,The counter serves the customer who arrived last.,"class Counter:
+next_customer,selection,The counter serves the customer who arrived first.,The counter serves the customer who arrived last.,"class Counter:
     def __init__(self, arrivals):
         self.arrivals = arrivals
 
@@ -308,19 +308,19 @@ next_customer,selection,True,The counter serves the customer who arrived first.,
     def next_customer(self):
         return self.arrivals[-1]","Counter(['Ana', 'Budi', 'Citra']).next_customer() -> A: 'Ana' | B: 'Citra'
 Counter(['Dewi', 'Eka']).next_customer() -> A: 'Dewi' | B: 'Eka'"
-display_label,selection,True,The page displays the longest label.,The page displays the shortest label.,"class LabelPicker:
+display_label,selection,The page displays the longest label.,The page displays the shortest label.,"class LabelPicker:
     def pick(self, labels):
         return max(labels, key=len)","class LabelPicker:
     def pick(self, labels):
         return min(labels, key=len)","LabelPicker().pick(['new', 'popular', 'sale!']) -> A: 'popular' | B: 'new'
 LabelPicker().pick(['a', 'bb']) -> A: 'bb' | B: 'a'"
-supplier_choice,selection,False,The company orders from the supplier with the lowest price.,The company orders from the supplier with the shortest delivery time.,"class Purchasing:
+supplier_choice,selection,The company orders from the supplier with the lowest price.,The company orders from the supplier with the shortest delivery time.,"class Purchasing:
     def choose_supplier(self, prices, delivery_days):
         return min(prices, key=prices.get)","class Purchasing:
     def choose_supplier(self, prices, delivery_days):
         return min(delivery_days, key=delivery_days.get)","Purchasing().choose_supplier({'North': 10, 'South': 15}, {'North': 9, 'South': 2}) -> A: 'North' | B: 'South'
 Purchasing().choose_supplier({'North': 20, 'South': 15}, {'North': 1, 'South': 2}) -> A: 'South' | B: 'North'"
-game_winner,selection,False,The player with the fewest points wins the game.,The player with the most points wins the game.,"class Game:
+game_winner,selection,The player with the fewest points wins the game.,The player with the most points wins the game.,"class Game:
     def __init__(self, points):
         self.points = points
 
@@ -332,13 +332,13 @@ game_winner,selection,False,The player with the fewest points wins the game.,The
     def winner(self):
         return max(self.points, key=self.points.get)","Game({'Ana': 70, 'Budi': 65, 'Citra': 80}).winner() -> A: 'Budi' | B: 'Citra'
 Game({'Ana': 1, 'Budi': 2}).winner() -> A: 'Ana' | B: 'Budi'"
-load_balancer,selection,False,A request goes to the server with the fewest connections.,A request goes to the first server in the list.,"class LoadBalancer:
+load_balancer,selection,A request goes to the server with the fewest connections.,A request goes to the first server in the list.,"class LoadBalancer:
     def route(self, servers):
         return min(servers, key=lambda server: server[1])[0]","class LoadBalancer:
     def route(self, servers):
         return servers[0][0]","LoadBalancer().route([('s1', 5), ('s2', 2), ('s3', 9)]) -> A: 's2' | B: 's1'
 LoadBalancer().route([('s1', 4), ('s2', 6), ('s3', 1)]) -> A: 's3' | B: 's1'"
-quiz_attempt,selection,False,The recorded score is the best score of all attempts.,The recorded score is the score of the last attempt.,"class Quiz:
+quiz_attempt,selection,The recorded score is the best score of all attempts.,The recorded score is the score of the last attempt.,"class Quiz:
     def __init__(self, attempts):
         self.attempts = attempts
 
@@ -351,25 +351,25 @@ quiz_attempt,selection,False,The recorded score is the best score of all attempt
         return self.attempts[-1]","Quiz([60, 90, 75]).recorded_score() -> A: 90 | B: 75
 Quiz([80, 70]).recorded_score() -> A: 80 | B: 70
 Quiz([50]).recorded_score() -> A: 50 | B: 50"
-auction_price,selection,False,The winner of the auction pays the highest bid.,The winner of the auction pays the second highest bid.,"class Auction:
+auction_price,selection,The winner of the auction pays the highest bid.,The winner of the auction pays the second highest bid.,"class Auction:
     def final_price(self, bids):
         return sorted(bids)[-1]","class Auction:
     def final_price(self, bids):
         return sorted(bids)[-2]","Auction().final_price([10, 40, 25]) -> A: 40 | B: 25
 Auction().final_price([5, 7]) -> A: 7 | B: 5"
-ticket_order,ordering,True,Support tickets are listed from the oldest to the newest.,Support tickets are listed from the newest to the oldest.,"class TicketList:
+ticket_order,ordering,Support tickets are listed from the oldest to the newest.,Support tickets are listed from the newest to the oldest.,"class TicketList:
     def show(self, created_dates):
         return sorted(created_dates)","class TicketList:
     def show(self, created_dates):
         return sorted(created_dates, reverse=True)","TicketList().show(['2026-02-01', '2026-01-01', '2026-03-01']) -> A: ['2026-01-01', '2026-02-01', '2026-03-01'] | B: ['2026-03-01', '2026-02-01', '2026-01-01']
 TicketList().show(['2026-05-02', '2026-05-01']) -> A: ['2026-05-01', '2026-05-02'] | B: ['2026-05-02', '2026-05-01']"
-product_sorting,ordering,True,Products are sorted alphabetically by name.,"Products are sorted by price, with the cheapest first.","class Catalog:
+product_sorting,ordering,Products are sorted alphabetically by name.,"Products are sorted by price, with the cheapest first.","class Catalog:
     def sort_products(self, products):
         return sorted(products)","class Catalog:
     def sort_products(self, products):
         return sorted(products, key=lambda product: product[1])","Catalog().sort_products([('pen', 2), ('book', 9), ('mug', 5)]) -> A: [('book', 9), ('mug', 5), ('pen', 2)] | B: [('pen', 2), ('mug', 5), ('book', 9)]
 Catalog().sort_products([('cup', 3), ('bag', 8)]) -> A: [('bag', 8), ('cup', 3)] | B: [('cup', 3), ('bag', 8)]"
-leaderboard,ordering,True,The leaderboard shows the highest score first.,The leaderboard shows the lowest score first.,"class Leaderboard:
+leaderboard,ordering,The leaderboard shows the highest score first.,The leaderboard shows the lowest score first.,"class Leaderboard:
     def __init__(self, scores):
         self.scores = scores
 
@@ -381,13 +381,13 @@ leaderboard,ordering,True,The leaderboard shows the highest score first.,The lea
     def show(self):
         return sorted(self.scores)","Leaderboard([20, 50, 10]).show() -> A: [50, 20, 10] | B: [10, 20, 50]
 Leaderboard([1, 2]).show() -> A: [2, 1] | B: [1, 2]"
-contact_sorting,ordering,True,"Contacts are sorted alphabetically, and letter case is ignored.",Contacts are sorted with uppercase letters before lowercase letters.,"class ContactList:
+contact_sorting,ordering,"Contacts are sorted alphabetically, and letter case is ignored.",Contacts are sorted with uppercase letters before lowercase letters.,"class ContactList:
     def sort_names(self, names):
         return sorted(names, key=str.lower)","class ContactList:
     def sort_names(self, names):
         return sorted(names)","ContactList().sort_names(['budi', 'Citra', 'ana']) -> A: ['ana', 'budi', 'Citra'] | B: ['Citra', 'ana', 'budi']
 ContactList().sort_names(['b', 'a', 'C']) -> A: ['a', 'b', 'C'] | B: ['C', 'a', 'b']"
-message_history,ordering,True,Messages are shown in the order in which they were received.,Messages are shown in the reverse of the order in which they were received.,"class Inbox:
+message_history,ordering,Messages are shown in the order in which they were received.,Messages are shown in the reverse of the order in which they were received.,"class Inbox:
     def __init__(self, messages):
         self.messages = messages
 
@@ -399,19 +399,19 @@ message_history,ordering,True,Messages are shown in the order in which they were
     def show(self):
         return list(reversed(self.messages))","Inbox(['hi', 'ok', 'bye']).show() -> A: ['hi', 'ok', 'bye'] | B: ['bye', 'ok', 'hi']
 Inbox(['b', 'a']).show() -> A: ['b', 'a'] | B: ['a', 'b']"
-priority_order,ordering,False,"The most urgent task comes first, and priority 1 is the most urgent.","The most urgent task comes first, and priority 5 is the most urgent.","class TaskBoard:
+priority_order,ordering,"The most urgent task comes first, and priority 1 is the most urgent.","The most urgent task comes first, and priority 5 is the most urgent.","class TaskBoard:
     def order(self, priorities):
         return sorted(priorities)","class TaskBoard:
     def order(self, priorities):
         return sorted(priorities, reverse=True)","TaskBoard().order([3, 1, 5]) -> A: [1, 3, 5] | B: [5, 3, 1]
 TaskBoard().order([4, 2]) -> A: [2, 4] | B: [4, 2]"
-emergency_patients,ordering,False,Emergency patients are listed before all other patients.,Emergency patients are listed after all other patients.,"class Clinic:
+emergency_patients,ordering,Emergency patients are listed before all other patients.,Emergency patients are listed after all other patients.,"class Clinic:
     def order_patients(self, patients):
         return sorted(patients, key=lambda patient: not patient[1])","class Clinic:
     def order_patients(self, patients):
         return sorted(patients, key=lambda patient: patient[1])","Clinic().order_patients([('Ana', False), ('Budi', True)]) -> A: [('Budi', True), ('Ana', False)] | B: [('Ana', False), ('Budi', True)]
 Clinic().order_patients([('Citra', True), ('Dewi', False)]) -> A: [('Citra', True), ('Dewi', False)] | B: [('Dewi', False), ('Citra', True)]"
-tag_length,ordering,False,Tags are listed from the shortest to the longest.,Tags are listed from the longest to the shortest.,"class TagCloud:
+tag_length,ordering,Tags are listed from the shortest to the longest.,Tags are listed from the longest to the shortest.,"class TagCloud:
     def __init__(self, tags):
         self.tags = tags
 
@@ -423,13 +423,13 @@ tag_length,ordering,False,Tags are listed from the shortest to the longest.,Tags
     def order(self):
         return sorted(self.tags, key=len, reverse=True)","TagCloud(['music', 'art', 'cinema']).order() -> A: ['art', 'music', 'cinema'] | B: ['cinema', 'music', 'art']
 TagCloud(['bb', 'a']).order() -> A: ['a', 'bb'] | B: ['bb', 'a']"
-flight_board,ordering,False,Flights are sorted by departure time.,Flights are sorted by arrival time.,"class FlightBoard:
+flight_board,ordering,Flights are sorted by departure time.,Flights are sorted by arrival time.,"class FlightBoard:
     def order(self, flights):
         return sorted(flights, key=lambda flight: flight['departure'])","class FlightBoard:
     def order(self, flights):
         return sorted(flights, key=lambda flight: flight['arrival'])","FlightBoard().order([{'departure': 9, 'arrival': 12}, {'departure': 8, 'arrival': 15}]) -> A: [{'departure': 8, 'arrival': 15}, {'departure': 9, 'arrival': 12}] | B: [{'departure': 9, 'arrival': 12}, {'departure': 8, 'arrival': 15}]
 FlightBoard().order([{'departure': 6, 'arrival': 11}, {'departure': 7, 'arrival': 10}]) -> A: [{'departure': 6, 'arrival': 11}, {'departure': 7, 'arrival': 10}] | B: [{'departure': 7, 'arrival': 10}, {'departure': 6, 'arrival': 11}]"
-undo_action,ordering,False,The undo command removes the most recent action.,The undo command removes the oldest action.,"class Editor:
+undo_action,ordering,The undo command removes the most recent action.,The undo command removes the oldest action.,"class Editor:
     def __init__(self, actions):
         self.actions = actions
 
@@ -443,26 +443,26 @@ undo_action,ordering,False,The undo command removes the most recent action.,The 
         self.actions.pop(0)
         return self.actions","Editor(['type', 'paste', 'cut']).undo() -> A: ['type', 'paste'] | B: ['paste', 'cut']
 Editor(['bold', 'type']).undo() -> A: ['bold'] | B: ['type']"
-account_report,filtering,True,The report lists only active accounts.,The report lists only inactive accounts.,"class AccountReport:
+account_report,filtering,The report lists only active accounts.,The report lists only inactive accounts.,"class AccountReport:
     def list_names(self, accounts):
         return [name for name, active in accounts if active]","class AccountReport:
     def list_names(self, accounts):
         return [name for name, active in accounts if not active]","AccountReport().list_names([('Ana', True), ('Budi', False), ('Citra', True)]) -> A: ['Ana', 'Citra'] | B: ['Budi']
 AccountReport().list_names([('Dewi', False)]) -> A: [] | B: ['Dewi']"
-guest_list,filtering,True,Repeated names on the guest list are removed.,Repeated names on the guest list are kept.,"class GuestList:
+guest_list,filtering,Repeated names on the guest list are removed.,Repeated names on the guest list are kept.,"class GuestList:
     def prepare(self, names):
         return list(dict.fromkeys(names))","class GuestList:
     def prepare(self, names):
         return list(names)","GuestList().prepare(['Ana', 'Budi', 'Ana']) -> A: ['Ana', 'Budi'] | B: ['Ana', 'Budi', 'Ana']
 GuestList().prepare(['Eka', 'Eka']) -> A: ['Eka'] | B: ['Eka', 'Eka']
 GuestList().prepare(['Ana']) -> A: ['Ana'] | B: ['Ana']"
-sensor_cleaning,filtering,True,The filter removes all negative readings.,The filter removes all positive readings.,"class SensorFilter:
+sensor_cleaning,filtering,The filter removes all negative readings.,The filter removes all positive readings.,"class SensorFilter:
     def clean(self, readings):
         return [value for value in readings if value >= 0]","class SensorFilter:
     def clean(self, readings):
         return [value for value in readings if value <= 0]","SensorFilter().clean([-2, 0, 3]) -> A: [0, 3] | B: [-2, 0]
 SensorFilter().clean([5, -1]) -> A: [5] | B: [-1]"
-catalog_stock,filtering,True,The catalog hides products that are out of stock.,The catalog shows only products that are out of stock.,"class Catalog:
+catalog_stock,filtering,The catalog hides products that are out of stock.,The catalog shows only products that are out of stock.,"class Catalog:
     def __init__(self, stock):
         self.stock = stock
 
@@ -474,7 +474,7 @@ catalog_stock,filtering,True,The catalog hides products that are out of stock.,T
     def visible_products(self):
         return [name for name, units in self.stock.items() if units == 0]","Catalog({'pen': 3, 'book': 0, 'mug': 1}).visible_products() -> A: ['pen', 'mug'] | B: ['book']
 Catalog({'bag': 0}).visible_products() -> A: [] | B: ['bag']"
-blocked_senders,filtering,True,Messages from blocked senders are removed.,Only messages from blocked senders are kept.,"class SpamFilter:
+blocked_senders,filtering,Messages from blocked senders are removed.,Only messages from blocked senders are kept.,"class SpamFilter:
     def __init__(self, blocked):
         self.blocked = blocked
 
@@ -486,19 +486,19 @@ blocked_senders,filtering,True,Messages from blocked senders are removed.,Only m
     def apply(self, senders):
         return [name for name in senders if name in self.blocked]","SpamFilter(['Budi']).apply(['Ana', 'Budi', 'Citra']) -> A: ['Ana', 'Citra'] | B: ['Budi']
 SpamFilter(['Ana', 'Eka']).apply(['Eka']) -> A: [] | B: ['Eka']"
-file_type,filtering,False,The archive accepts only PDF files.,The archive accepts all files except PDF files.,"class Archive:
+file_type,filtering,The archive accepts only PDF files.,The archive accepts all files except PDF files.,"class Archive:
     def accept(self, files):
         return [file for file in files if file.endswith('.pdf')]","class Archive:
     def accept(self, files):
         return [file for file in files if not file.endswith('.pdf')]","Archive().accept(['a.pdf', 'b.txt', 'c.pdf']) -> A: ['a.pdf', 'c.pdf'] | B: ['b.txt']
 Archive().accept(['d.png']) -> A: [] | B: ['d.png']"
-text_cleanup,filtering,False,The cleanup removes empty lines from the text.,The cleanup removes lines that start with a hash sign from the text.,"class TextCleaner:
+text_cleanup,filtering,The cleanup removes empty lines from the text.,The cleanup removes lines that start with a hash sign from the text.,"class TextCleaner:
     def clean(self, lines):
         return [line for line in lines if line != '']","class TextCleaner:
     def clean(self, lines):
         return [line for line in lines if not line.startswith('#')]","TextCleaner().clean(['a', '', '#b']) -> A: ['a', '#b'] | B: ['a', '']
 TextCleaner().clean(['', 'c']) -> A: ['c'] | B: ['', 'c']"
-expiry_check,filtering,False,The store keeps only products that expire after today.,The store keeps only products that expire today or later.,"class Shelf:
+expiry_check,filtering,The store keeps only products that expire after today.,The store keeps only products that expire today or later.,"class Shelf:
     def __init__(self, today):
         self.today = today
 
@@ -510,7 +510,7 @@ expiry_check,filtering,False,The store keeps only products that expire after tod
     def keep(self, expiry_days):
         return [day for day in expiry_days if day >= self.today]","Shelf(10).keep([9, 10, 11]) -> A: [11] | B: [10, 11]
 Shelf(5).keep([5]) -> A: [] | B: [5]"
-room_search,filtering,False,The search shows rooms that cost no more than the budget.,The search shows rooms that cost more than the budget.,"class RoomSearch:
+room_search,filtering,The search shows rooms that cost no more than the budget.,The search shows rooms that cost more than the budget.,"class RoomSearch:
     def __init__(self, budget):
         self.budget = budget
 
@@ -522,20 +522,20 @@ room_search,filtering,False,The search shows rooms that cost no more than the bu
     def find(self, prices):
         return [price for price in prices if price > self.budget]","RoomSearch(50).find([40, 50, 60]) -> A: [40, 50] | B: [60]
 RoomSearch(10).find([20]) -> A: [] | B: [20]"
-room_inspection,filtering,False,The inspection covers rooms with odd numbers.,The inspection covers rooms with even numbers.,"class Inspection:
+room_inspection,filtering,The inspection covers rooms with odd numbers.,The inspection covers rooms with even numbers.,"class Inspection:
     def select_rooms(self, rooms):
         return [room for room in rooms if room % 2 == 1]","class Inspection:
     def select_rooms(self, rooms):
         return [room for room in rooms if room % 2 == 0]","Inspection().select_rooms([101, 102, 103]) -> A: [101, 103] | B: [102]
 Inspection().select_rooms([204]) -> A: [] | B: [204]"
-member_price,calculation,True,Members pay 10 dollars less than the normal price.,Members pay 10 percent less than the normal price.,"class MemberPricing:
+member_price,calculation,Members pay 10 dollars less than the normal price.,Members pay 10 percent less than the normal price.,"class MemberPricing:
     def final_price(self, price):
         return price - 10","class MemberPricing:
     def final_price(self, price):
         return price * 90 / 100","MemberPricing().final_price(200) -> A: 190 | B: 180
 MemberPricing().final_price(50) -> A: 40 | B: 45
 MemberPricing().final_price(100) -> A: 90 | B: 90"
-service_fee,calculation,True,The service fee is added to the payment.,The service fee is deducted from the payment.,"class Payment:
+service_fee,calculation,The service fee is added to the payment.,The service fee is deducted from the payment.,"class Payment:
     def __init__(self, fee):
         self.fee = fee
 
@@ -547,7 +547,7 @@ service_fee,calculation,True,The service fee is added to the payment.,The servic
     def total(self, amount):
         return amount - self.fee","Payment(5).total(100) -> A: 105 | B: 95
 Payment(2).total(10) -> A: 12 | B: 8"
-sales_summary,calculation,True,The summary shows the total of all sales.,The summary shows the average of all sales.,"class SalesSummary:
+sales_summary,calculation,The summary shows the total of all sales.,The summary shows the average of all sales.,"class SalesSummary:
     def __init__(self, sales):
         self.sales = sales
 
@@ -560,7 +560,7 @@ sales_summary,calculation,True,The summary shows the total of all sales.,The sum
         return sum(self.sales) / len(self.sales)","SalesSummary([10, 20, 30]).value() -> A: 60 | B: 20
 SalesSummary([4, 8]).value() -> A: 12 | B: 6
 SalesSummary([7]).value() -> A: 7 | B: 7"
-rental_hours,calculation,True,The rental time is rounded up to full hours.,The rental time is rounded down to full hours.,"class Rental:
+rental_hours,calculation,The rental time is rounded up to full hours.,The rental time is rounded down to full hours.,"class Rental:
     def billed_hours(self, minutes):
         return (minutes + 59) // 60","class Rental:
     def billed_hours(self, minutes):
@@ -568,7 +568,7 @@ rental_hours,calculation,True,The rental time is rounded up to full hours.,The r
 Rental().billed_hours(119) -> A: 2 | B: 1
 Rental().billed_hours(120) -> A: 2 | B: 2
 Rental().billed_hours(30) -> A: 1 | B: 0"
-contest_prize,calculation,True,The prize is divided equally among the winners.,Every winner receives the full prize.,"class Contest:
+contest_prize,calculation,The prize is divided equally among the winners.,Every winner receives the full prize.,"class Contest:
     def __init__(self, prize):
         self.prize = prize
 
@@ -581,20 +581,20 @@ contest_prize,calculation,True,The prize is divided equally among the winners.,E
         return self.prize","Contest(100).prize_per_winner(4) -> A: 25 | B: 100
 Contest(90).prize_per_winner(3) -> A: 30 | B: 90
 Contest(50).prize_per_winner(1) -> A: 50 | B: 50"
-finance_report,calculation,False,The report shows the income minus the expenses.,The report shows the expenses minus the income.,"class FinanceReport:
+finance_report,calculation,The report shows the income minus the expenses.,The report shows the expenses minus the income.,"class FinanceReport:
     def result(self, income, expenses):
         return income - expenses","class FinanceReport:
     def result(self, income, expenses):
         return expenses - income","FinanceReport().result(100, 60) -> A: 40 | B: -40
 FinanceReport().result(30, 50) -> A: -20 | B: 20"
-late_fee,calculation,False,A late return costs 2 dollars for each late day.,"A late return costs 2 dollars, regardless of the number of late days.","class LateFee:
+late_fee,calculation,A late return costs 2 dollars for each late day.,"A late return costs 2 dollars, regardless of the number of late days.","class LateFee:
     def amount(self, late_days):
         return 2 * late_days","class LateFee:
     def amount(self, late_days):
         return 2 if late_days > 0 else 0","LateFee().amount(0) -> A: 0 | B: 0
 LateFee().amount(1) -> A: 2 | B: 2
 LateFee().amount(5) -> A: 10 | B: 2"
-vote_count,calculation,False,"Every submitted vote is counted, including repeated votes from one voter.",Only one vote is counted for each voter.,"class Poll:
+vote_count,calculation,"Every submitted vote is counted, including repeated votes from one voter.",Only one vote is counted for each voter.,"class Poll:
     def __init__(self, voters):
         self.voters = voters
 
@@ -607,14 +607,14 @@ vote_count,calculation,False,"Every submitted vote is counted, including repeate
         return len(set(self.voters))","Poll(['Ana', 'Budi', 'Ana']).count() -> A: 3 | B: 2
 Poll(['Eka', 'Eka', 'Eka']).count() -> A: 3 | B: 1
 Poll(['Ana']).count() -> A: 1 | B: 1"
-temperature_unit,calculation,False,The converter changes Celsius to Fahrenheit.,The converter changes Fahrenheit to Celsius.,"class Converter:
+temperature_unit,calculation,The converter changes Celsius to Fahrenheit.,The converter changes Fahrenheit to Celsius.,"class Converter:
     def convert(self, degrees):
         return degrees * 9 / 5 + 32","class Converter:
     def convert(self, degrees):
         return (degrees - 32) * 5 / 9","Converter().convert(50) -> A: 122 | B: 10
 Converter().convert(5) -> A: 41 | B: -15
 Converter().convert(-40) -> A: -40 | B: -40"
-project_progress,calculation,False,The page shows the number of days left until the project ends.,The page shows the number of days since the project started.,"class Project:
+project_progress,calculation,The page shows the number of days left until the project ends.,The page shows the number of days since the project started.,"class Project:
     def __init__(self, start, end):
         self.start = start
         self.end = end
@@ -628,7 +628,7 @@ project_progress,calculation,False,The page shows the number of days left until 
     def days(self, today):
         return today - self.start","Project(1, 30).days(10) -> A: 20 | B: 9
 Project(5, 20).days(18) -> A: 2 | B: 13"
-support_hours,range,True,Calls are answered from 9:00 until just before 17:00.,Calls are answered only before 9:00 and from 17:00 onward.,"class SupportDesk:
+support_hours,range,Calls are answered from 9:00 until just before 17:00.,Calls are answered only before 9:00 and from 17:00 onward.,"class SupportDesk:
     def is_available(self, hour):
         return 9 <= hour < 17","class SupportDesk:
     def is_available(self, hour):
@@ -636,7 +636,7 @@ support_hours,range,True,Calls are answered from 9:00 until just before 17:00.,C
 SupportDesk().is_available(9) -> A: True | B: False
 SupportDesk().is_available(16) -> A: True | B: False
 SupportDesk().is_available(17) -> A: False | B: True"
-sensor_range,range,True,A reading is normal when it is between the two limits or equal to one of them.,A reading is normal when it is strictly between the two limits.,"class Sensor:
+sensor_range,range,A reading is normal when it is between the two limits or equal to one of them.,A reading is normal when it is strictly between the two limits.,"class Sensor:
     def __init__(self, low, high):
         self.low = low
         self.high = high
@@ -652,14 +652,14 @@ sensor_range,range,True,A reading is normal when it is between the two limits or
 Sensor(1, 5).is_normal(3) -> A: True | B: True
 Sensor(1, 5).is_normal(5) -> A: True | B: False
 Sensor(1, 5).is_normal(6) -> A: False | B: False"
-bonus_score,range,True,A score above 100 is reduced to 100.,A score below 100 is raised to 100.,"class ScoreAdjuster:
+bonus_score,range,A score above 100 is reduced to 100.,A score below 100 is raised to 100.,"class ScoreAdjuster:
     def adjust(self, score):
         return min(score, 100)","class ScoreAdjuster:
     def adjust(self, score):
         return max(score, 100)","ScoreAdjuster().adjust(120) -> A: 100 | B: 120
 ScoreAdjuster().adjust(80) -> A: 80 | B: 100
 ScoreAdjuster().adjust(100) -> A: 100 | B: 100"
-room_heating,range,True,The heating is on when the temperature is below 18 degrees.,The heating is on when the temperature is from 18 to 22 degrees.,"class Heating:
+room_heating,range,The heating is on when the temperature is below 18 degrees.,The heating is on when the temperature is from 18 to 22 degrees.,"class Heating:
     def is_on(self, temperature):
         return temperature < 18","class Heating:
     def is_on(self, temperature):
@@ -667,7 +667,7 @@ room_heating,range,True,The heating is on when the temperature is below 18 degre
 Heating().is_on(18) -> A: False | B: True
 Heating().is_on(22) -> A: False | B: True
 Heating().is_on(23) -> A: False | B: False"
-youth_program,range,True,The youth program accepts people aged 13 to 19.,The youth program accepts people aged 13 to 17.,"class YouthProgram:
+youth_program,range,The youth program accepts people aged 13 to 19.,The youth program accepts people aged 13 to 17.,"class YouthProgram:
     def accepts(self, age):
         return 13 <= age <= 19","class YouthProgram:
     def accepts(self, age):
@@ -676,7 +676,7 @@ YouthProgram().accepts(13) -> A: True | B: True
 YouthProgram().accepts(17) -> A: True | B: True
 YouthProgram().accepts(18) -> A: True | B: False
 YouthProgram().accepts(20) -> A: False | B: False"
-market_days,range,False,"The market is open only on Saturday and Sunday, and day 1 is Monday.","The market is open only from Monday to Friday, and day 1 is Monday.","class Market:
+market_days,range,"The market is open only on Saturday and Sunday, and day 1 is Monday.","The market is open only from Monday to Friday, and day 1 is Monday.","class Market:
     def is_open(self, day):
         return day in (6, 7)","class Market:
     def is_open(self, day):
@@ -684,7 +684,7 @@ market_days,range,False,"The market is open only on Saturday and Sunday, and day
 Market().is_open(5) -> A: False | B: True
 Market().is_open(6) -> A: True | B: False
 Market().is_open(7) -> A: True | B: False"
-water_quality,range,False,Water is rejected when its pH is lower than 6 or higher than 8.,Water is rejected when its pH is from 6 to 8.,"class WaterTest:
+water_quality,range,Water is rejected when its pH is lower than 6 or higher than 8.,Water is rejected when its pH is from 6 to 8.,"class WaterTest:
     def is_rejected(self, ph):
         return ph < 6 or ph > 8","class WaterTest:
     def is_rejected(self, ph):
@@ -692,7 +692,7 @@ water_quality,range,False,Water is rejected when its pH is lower than 6 or highe
 WaterTest().is_rejected(6) -> A: False | B: True
 WaterTest().is_rejected(8) -> A: False | B: True
 WaterTest().is_rejected(9) -> A: True | B: False"
-weight_class,range,False,"The light class is for weights from 57 to 60 kilograms, including 57.","The light class is for weights from 57 to 60 kilograms, excluding 57.","class WeightClass:
+weight_class,range,"The light class is for weights from 57 to 60 kilograms, including 57.","The light class is for weights from 57 to 60 kilograms, excluding 57.","class WeightClass:
     def is_light(self, weight):
         return 57 <= weight <= 60","class WeightClass:
     def is_light(self, weight):
@@ -701,7 +701,7 @@ WeightClass().is_light(57) -> A: True | B: False
 WeightClass().is_light(58) -> A: True | B: True
 WeightClass().is_light(60) -> A: True | B: True
 WeightClass().is_light(61) -> A: False | B: False"
-bonus_month,range,False,The bonus is paid only in the first three months of the year.,The bonus is paid only in the last three months of the year.,"class BonusSchedule:
+bonus_month,range,The bonus is paid only in the first three months of the year.,The bonus is paid only in the last three months of the year.,"class BonusSchedule:
     def is_paid(self, month):
         return month <= 3","class BonusSchedule:
     def is_paid(self, month):
@@ -710,7 +710,7 @@ BonusSchedule().is_paid(3) -> A: True | B: False
 BonusSchedule().is_paid(4) -> A: False | B: False
 BonusSchedule().is_paid(9) -> A: False | B: False
 BonusSchedule().is_paid(10) -> A: False | B: True"
-delivery_zone,range,False,The courier serves addresses up to 5 kilometers away.,The courier serves addresses more than 5 and up to 10 kilometers away.,"class Courier:
+delivery_zone,range,The courier serves addresses up to 5 kilometers away.,The courier serves addresses more than 5 and up to 10 kilometers away.,"class Courier:
     def serves(self, distance):
         return distance <= 5","class Courier:
     def serves(self, distance):
@@ -719,7 +719,7 @@ Courier().serves(5) -> A: True | B: False
 Courier().serves(6) -> A: False | B: True
 Courier().serves(10) -> A: False | B: True
 Courier().serves(11) -> A: False | B: False"
-order_code,text,True,A valid order code starts with the letter X.,A valid order code ends with the letter X.,"class OrderCode:
+order_code,text,A valid order code starts with the letter X.,A valid order code ends with the letter X.,"class OrderCode:
     def is_valid(self, code):
         return code.startswith('X')","class OrderCode:
     def is_valid(self, code):
@@ -727,19 +727,19 @@ order_code,text,True,A valid order code starts with the letter X.,A valid order 
 OrderCode().is_valid('12X') -> A: False | B: True
 OrderCode().is_valid('X1X') -> A: True | B: True
 OrderCode().is_valid('123') -> A: False | B: False"
-username_format,text,True,Usernames are stored in lowercase letters.,Usernames are stored in uppercase letters.,"class UserStore:
+username_format,text,Usernames are stored in lowercase letters.,Usernames are stored in uppercase letters.,"class UserStore:
     def format_name(self, name):
         return name.lower()","class UserStore:
     def format_name(self, name):
         return name.upper()","UserStore().format_name('Ana') -> A: 'ana' | B: 'ANA'
 UserStore().format_name('BuDi') -> A: 'budi' | B: 'BUDI'"
-card_mask,text,True,Only the last four digits of the card number are shown.,Only the first four digits of the card number are shown.,"class CardMask:
+card_mask,text,Only the last four digits of the card number are shown.,Only the first four digits of the card number are shown.,"class CardMask:
     def show(self, number):
         return '*' * (len(number) - 4) + number[-4:]","class CardMask:
     def show(self, number):
         return number[:4] + '*' * (len(number) - 4)","CardMask().show('12345678') -> A: '****5678' | B: '1234****'
 CardMask().show('98765432') -> A: '****5432' | B: '9876****'"
-name_display,text,True,The badge shows the first name before the last name.,The badge shows the last name before the first name.,"class Badge:
+name_display,text,The badge shows the first name before the last name.,The badge shows the last name before the first name.,"class Badge:
     def __init__(self, first, last):
         self.first = first
         self.last = last
@@ -753,14 +753,14 @@ name_display,text,True,The badge shows the first name before the last name.,The 
     def text(self):
         return f'{self.last} {self.first}'","Badge('Ana', 'Putri').text() -> A: 'Ana Putri' | B: 'Putri Ana'
 Badge('Budi', 'Santoso').text() -> A: 'Budi Santoso' | B: 'Santoso Budi'"
-search_spaces,text,True,The search removes spaces only at the start and end of the query.,The search removes all spaces from the query.,"class SearchBox:
+search_spaces,text,The search removes spaces only at the start and end of the query.,The search removes all spaces from the query.,"class SearchBox:
     def normalize(self, query):
         return query.strip(' ')","class SearchBox:
     def normalize(self, query):
         return query.replace(' ', '')","SearchBox().normalize(' red bag ') -> A: 'red bag' | B: 'redbag'
 SearchBox().normalize(' pen ') -> A: 'pen' | B: 'pen'
 SearchBox().normalize('a b c') -> A: 'a b c' | B: 'abc'"
-coupon_match,text,False,A coupon matches only if the letter case is also the same.,A coupon matches even if the letter case is different.,"class Coupon:
+coupon_match,text,A coupon matches only if the letter case is also the same.,A coupon matches even if the letter case is different.,"class Coupon:
     def __init__(self, code):
         self.code = code
 
@@ -773,7 +773,7 @@ coupon_match,text,False,A coupon matches only if the letter case is also the sam
         return text.lower() == self.code.lower()","Coupon('SAVE').matches('SAVE') -> A: True | B: True
 Coupon('SAVE').matches('save') -> A: False | B: True
 Coupon('SAVE').matches('SALE') -> A: False | B: False"
-comment_flag,text,False,A comment is flagged when it contains the given word.,A comment is flagged when it does not contain the given word.,"class CommentFlagger:
+comment_flag,text,A comment is flagged when it contains the given word.,A comment is flagged when it does not contain the given word.,"class CommentFlagger:
     def __init__(self, word):
         self.word = word
 
@@ -785,7 +785,7 @@ comment_flag,text,False,A comment is flagged when it contains the given word.,A 
     def is_flagged(self, comment):
         return self.word not in comment","CommentFlagger('spam').is_flagged('this is spam') -> A: True | B: False
 CommentFlagger('spam').is_flagged('nice photo') -> A: False | B: True"
-title_preview,text,False,The preview shows the first 10 characters of the title.,The preview shows the last 10 characters of the title.,"class TitlePreview:
+title_preview,text,The preview shows the first 10 characters of the title.,The preview shows the last 10 characters of the title.,"class TitlePreview:
     def __init__(self, title):
         self.title = title
 
@@ -798,7 +798,7 @@ title_preview,text,False,The preview shows the first 10 characters of the title.
         return self.title[-10:]","TitlePreview('abcdefghijkl').text() -> A: 'abcdefghij' | B: 'cdefghijkl'
 TitlePreview('0123456789X').text() -> A: '0123456789' | B: '123456789X'
 TitlePreview('short').text() -> A: 'short' | B: 'short'"
-tag_export,text,False,The exported tags are separated by commas.,The exported tags are separated by spaces.,"class TagExporter:
+tag_export,text,The exported tags are separated by commas.,The exported tags are separated by spaces.,"class TagExporter:
     def __init__(self, tags):
         self.tags = tags
 
@@ -811,14 +811,14 @@ tag_export,text,False,The exported tags are separated by commas.,The exported ta
         return ' '.join(self.tags)","TagExporter(['a', 'b', 'c']).export() -> A: 'a,b,c' | B: 'a b c'
 TagExporter(['art', 'music']).export() -> A: 'art,music' | B: 'art music'
 TagExporter(['one']).export() -> A: 'one' | B: 'one'"
-pin_format,text,False,A security code must contain only digits.,A security code must contain at least one character that is not a digit.,"class SecurityCode:
+pin_format,text,A security code must contain only digits.,A security code must contain at least one character that is not a digit.,"class SecurityCode:
     def is_valid(self, code):
         return code.isdigit()","class SecurityCode:
     def is_valid(self, code):
         return not code.isdigit()","SecurityCode().is_valid('1234') -> A: True | B: False
 SecurityCode().is_valid('12a4') -> A: False | B: True
 SecurityCode().is_valid('abcd') -> A: False | B: True"
-account_transaction,state,True,A transaction increases the account balance by its amount.,A transaction decreases the account balance by its amount.,"class Account:
+account_transaction,state,A transaction increases the account balance by its amount.,A transaction decreases the account balance by its amount.,"class Account:
     def __init__(self, balance):
         self.balance = balance
 
@@ -832,7 +832,7 @@ account_transaction,state,True,A transaction increases the account balance by it
         self.balance -= amount
         return self.balance","Account(100).apply(30) -> A: 130 | B: 70
 Account(50).apply(50) -> A: 100 | B: 0"
-quiz_streak,state,True,A wrong answer resets the streak to zero.,A wrong answer reduces the streak by one.,"class QuizStreak:
+quiz_streak,state,A wrong answer resets the streak to zero.,A wrong answer reduces the streak by one.,"class QuizStreak:
     def __init__(self, streak):
         self.streak = streak
 
@@ -847,7 +847,7 @@ quiz_streak,state,True,A wrong answer resets the streak to zero.,A wrong answer 
         return self.streak","QuizStreak(5).answer_wrongly() -> A: 0 | B: 4
 QuizStreak(2).answer_wrongly() -> A: 0 | B: 1
 QuizStreak(1).answer_wrongly() -> A: 0 | B: 0"
-lamp_button,state,True,"The button switches the lamp on if it is off, and off if it is on.",The button always switches the lamp on.,"class Lamp:
+lamp_button,state,"The button switches the lamp on if it is off, and off if it is on.",The button always switches the lamp on.,"class Lamp:
     def __init__(self, is_on):
         self.is_on = is_on
 
@@ -861,7 +861,7 @@ lamp_button,state,True,"The button switches the lamp on if it is off, and off if
         self.is_on = True
         return self.is_on","Lamp(True).press_button() -> A: False | B: True
 Lamp(False).press_button() -> A: True | B: True"
-cart_quantity,state,True,The new quantity is added to the quantity that is already in the cart.,The new quantity replaces the quantity that is already in the cart.,"class CartItem:
+cart_quantity,state,The new quantity is added to the quantity that is already in the cart.,The new quantity replaces the quantity that is already in the cart.,"class CartItem:
     def __init__(self, quantity):
         self.quantity = quantity
 
@@ -875,7 +875,7 @@ cart_quantity,state,True,The new quantity is added to the quantity that is alrea
         self.quantity = new_quantity
         return self.quantity","CartItem(2).update(3) -> A: 5 | B: 3
 CartItem(1).update(4) -> A: 5 | B: 4"
-history_limit,state,True,"When the history is full, the oldest item is removed to make room for the new item.","When the history is full, the new item is not added.","class History:
+history_limit,state,"When the history is full, the oldest item is removed to make room for the new item.","When the history is full, the new item is not added.","class History:
     def __init__(self, items, limit):
         self.items = items
         self.limit = limit
@@ -895,7 +895,7 @@ history_limit,state,True,"When the history is full, the oldest item is removed t
         return self.items","History(['a', 'b'], 2).add('c') -> A: ['b', 'c'] | B: ['a', 'b']
 History(['a'], 2).add('b') -> A: ['a', 'b'] | B: ['a', 'b']
 History(['x'], 1).add('y') -> A: ['y'] | B: ['x']"
-wallet_overdraft,state,False,A withdrawal that is larger than the balance is refused.,"A withdrawal that is larger than the balance is allowed, and the balance becomes negative.","class Wallet:
+wallet_overdraft,state,A withdrawal that is larger than the balance is refused.,"A withdrawal that is larger than the balance is allowed, and the balance becomes negative.","class Wallet:
     def __init__(self, balance):
         self.balance = balance
 
@@ -911,7 +911,7 @@ wallet_overdraft,state,False,A withdrawal that is larger than the balance is ref
         return self.balance","Wallet(50).withdraw(60) -> A: 50 | B: -10
 Wallet(50).withdraw(50) -> A: 0 | B: 0
 Wallet(50).withdraw(20) -> A: 30 | B: 30"
-app_settings,state,False,An imported value does not overwrite a setting that already exists.,An imported value overwrites a setting that already exists.,"class Settings:
+app_settings,state,An imported value does not overwrite a setting that already exists.,An imported value overwrites a setting that already exists.,"class Settings:
     def __init__(self, values):
         self.values = values
 
@@ -925,7 +925,7 @@ app_settings,state,False,An imported value does not overwrite a setting that alr
         self.values[name] = value
         return self.values","Settings({'color': 'red'}).import_value('color', 'blue') -> A: {'color': 'red'} | B: {'color': 'blue'}
 Settings({'color': 'red'}).import_value('size', 'big') -> A: {'color': 'red', 'size': 'big'} | B: {'color': 'red', 'size': 'big'}"
-monthly_points,state,False,Unused points are carried over when a new month starts.,Unused points expire when a new month starts.,"class PointsAccount:
+monthly_points,state,Unused points are carried over when a new month starts.,Unused points expire when a new month starts.,"class PointsAccount:
     def __init__(self, points):
         self.points = points
 
@@ -940,7 +940,7 @@ monthly_points,state,False,Unused points are carried over when a new month start
         return self.points","PointsAccount(30).start_month(100) -> A: 130 | B: 100
 PointsAccount(5).start_month(10) -> A: 15 | B: 10
 PointsAccount(0).start_month(10) -> A: 10 | B: 10"
-waiting_list,state,False,A new patient is placed at the end of the waiting list.,A new patient is placed at the beginning of the waiting list.,"class WaitingList:
+waiting_list,state,A new patient is placed at the end of the waiting list.,A new patient is placed at the beginning of the waiting list.,"class WaitingList:
     def __init__(self, patients):
         self.patients = patients
 
@@ -954,7 +954,7 @@ waiting_list,state,False,A new patient is placed at the end of the waiting list.
         self.patients.insert(0, name)
         return self.patients","WaitingList(['Ana', 'Budi']).add('Citra') -> A: ['Ana', 'Budi', 'Citra'] | B: ['Citra', 'Ana', 'Budi']
 WaitingList(['Dewi']).add('Eka') -> A: ['Dewi', 'Eka'] | B: ['Eka', 'Dewi']"
-thermostat_lock,state,False,The target temperature can be changed only when the thermostat is not locked.,The target temperature can be changed only when the thermostat is locked.,"class Thermostat:
+thermostat_lock,state,The target temperature can be changed only when the thermostat is not locked.,The target temperature can be changed only when the thermostat is locked.,"class Thermostat:
     def __init__(self, is_locked, target):
         self.is_locked = is_locked
         self.target = target
