@@ -126,7 +126,7 @@ The LR implementation uses standardized activations and a different optimizer fr
 \subsection{Evaluation}
 The data is split by city, with 80\% of the cities for training and 20\% for testing. Both statements about a city are always in the same part, so a probe cannot succeed by remembering city names. All results are averages over the same five random splits, with 300 test statements in each split. The main layer of each model is the layer with the highest cross-validation accuracy for LR on the training part of the first split. This is layer 15 for Qwen2.5-1.5B and layer 18 for TinyLlama-1.1B.
 
-Two controls are used. The first is a bag-of-words classifier, which only sees the words and does not use the LLM. The second is an LR probe trained on shuffled labels. For negated statements, the area under the ROC curve (AUC) is reported together with accuracy because it does not depend on the decision threshold. An AUC of 0.5 means that there is no signal, while an AUC close to 0 means that the ranking is reversed.
+Two controls are used. The first is a bag-of-words classifier, which only sees the words and does not use the LLM. It applies LR to the counts of single words and pairs of adjacent words. LR is used here as well, so that the main difference from the LR probe is the input and not the type of classifier. The second is an LR probe trained on shuffled labels. For negated statements, the area under the ROC curve (AUC) is reported together with accuracy because it does not depend on the decision threshold. An AUC of 0.5 means that there is no signal, while an AUC close to 0 means that the ranking is reversed.
 
 \section{Results}
 \subsection{Separation Across Layers (RQ1)}
