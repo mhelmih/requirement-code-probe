@@ -22,7 +22,7 @@ A bag-of-words baseline reaches 47.4% on affirmative statements. A probe trained
 
 **Causal test.** Moving one activation of Qwen2.5-1.5B (layer 17, final period) along probe directions trained on both statement types changes its TRUE or FALSE answer more than all 20 control directions of the same size, at strengths 1 and 2. TinyLlama-1.1B cannot do the TRUE or FALSE task reliably, so it was not tested.
 
-**Pilot study.** On 100 rules, the probe ranks the class that satisfies a requirement above the class that does not for 78.4% of the requirements (chance: 50%). The probability that the model gives to the text performs better (86.0%), so the probe does not reveal information that the output hides.
+**Pilot study.** On 100 rules, the probe classifies only 58.6% of single requirement-class pairs correctly, but it ranks the class that satisfies a requirement above the class that does not for 78.4% of the requirements (chance: 50% for both). The probability that the model gives to the text performs better (86.0%), so the probe does not reveal information that the output hides.
 
 ## Reproduce
 
